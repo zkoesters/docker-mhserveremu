@@ -13,7 +13,38 @@ on:
     - cron: '15 7 * * *'
   workflow_dispatch:
 jobs:
+  # Pin the build to the current upstream dev commit. Passing only the
+  # mutable "dev" ref leaves the build-stage cache key unchanged, so the
+  # GitHub Actions layer cache would keep serving the first dev build ever
+  # cached. The commit SHA busts the cache exactly when dev moves.
+  resolve:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Resolve upstream dev commit
+        id: matrix
+        env:
+          REPOSITORY: https://github.com/Crypto137/MHServerEmu.git
+          REF: dev
+        run: |
+          set -Eeuo pipefail
+          commit="$(git ls-remote --exit-code "$REPOSITORY" "refs/heads/$REF" | cut -f1)"
+          if [[ ! "$commit" =~ ^[0-9a-f]{40}$ ]]; then
+            printf 'Error: could not resolve %s in %s\n' "$REF" "$REPOSITORY" >&2
+            exit 1
+          fi
+          printf 'Building %s at %s\n' "$REF" "$commit"
+          matrix="$(jq -cn --arg repository "$REPOSITORY" --arg ref "$REF" --arg commit "$commit" '[
+            {repository: $repository, ref: $ref, commit: $commit, version_dir: "nightly", tag: "nightly",        dockerfile: "Dockerfile"},
+            {repository: $repository, ref: $ref, commit: $commit, version_dir: "nightly", tag: "nightly-alpine", dockerfile: "Dockerfile.alpine"}
+          ]')"
+          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: resolve
     uses: ./.github/workflows/docker-build-push.yml
     permissions:
       actions: write
@@ -22,11 +53,7 @@ jobs:
       attestations: write
       id-token: write
     with:
-      matrix: >-
-        [
-          {"repository": "https://github.com/Crypto137/MHServerEmu.git", "ref": "dev", "commit": "", "version_dir": "nightly", "tag": "nightly",        "dockerfile": "Dockerfile"},
-          {"repository": "https://github.com/Crypto137/MHServerEmu.git", "ref": "dev", "commit": "", "version_dir": "nightly", "tag": "nightly-alpine", "dockerfile": "Dockerfile.alpine"}
-        ]
+      matrix: ${{ needs.resolve.outputs.matrix }}
     secrets:
       RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}

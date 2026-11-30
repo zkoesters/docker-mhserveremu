@@ -37,6 +37,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   persistence support (entrypoint options, Compose overlay, tests, and docs).
 - `MHSERVEREMU_BRANCH` build arg and the `config-test` Dockerfile stage.
 
+### Fixed
+
+- Nightly images were rebuilt from a stale build cache and never picked up new
+  upstream `dev` commits. The nightly workflow now resolves `dev` to its current
+  commit and builds that commit, so the cache only hits when `dev` is unchanged.
+
 ## [1.0.1] - 2026-04-13
 
 ### Added
