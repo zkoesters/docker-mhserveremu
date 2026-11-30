@@ -12,7 +12,6 @@ CONFIG_DIRECTORY="${MHSERVEREMU_CONFIG_DIRECTORY:-/run/mhserveremu/config}"
 RUNTIME_DIRECTORY="${MHSERVEREMU_RUNTIME_DIRECTORY:-/data/runtime}"
 CONFIG_OUTPUT_PATH="${CONFIG_DIRECTORY}/Config.ini"
 CONFIG_OVERRIDE_PATH="${CONFIG_DIRECTORY}/ConfigOverride.ini"
-POSTGRESQL_CONNECTION_STRING_MARKER='__MHSERVEREMU_POSTGRESQL_CONNECTION_STRING__'
 
 export MHSERVEREMU_CONFIG_DIRECTORY="$CONFIG_DIRECTORY"
 export MHSERVEREMU_RUNTIME_DIRECTORY="$RUNTIME_DIRECTORY"
@@ -56,28 +55,6 @@ apply_template_substitution() {
         && mv "${CONFIG_OUTPUT_PATH}.tmp" "$CONFIG_OUTPUT_PATH"
 }
 
-apply_file_template_substitution() {
-    local token="$1"
-    local secret_file="$2"
-
-    # Read the secret from its mounted path so it is not exposed in awk's argv or environment.
-    awk -v tok="$token" '
-        NR == FNR {
-            secret = $0
-            next
-        }
-        {
-            line = $0
-            while ((position = index(line, tok)) > 0) {
-                printf "%s%s", substr(line, 1, position - 1), secret
-                line = substr(line, position + length(tok))
-            }
-            print line
-        }
-    ' "$secret_file" "$CONFIG_OUTPUT_PATH" > "${CONFIG_OUTPUT_PATH}.tmp" \
-        && mv "${CONFIG_OUTPUT_PATH}.tmp" "$CONFIG_OUTPUT_PATH"
-}
-
 # ── Variable definition table ──────────────────────────────────────────────
 # Format: PRIMARY_VAR|LEGACY_VAR|DEFAULT_VALUE
 #
@@ -100,6 +77,7 @@ GAMEDATA_LOAD_ALL_PROTOTYPES|LOAD_ALL_PROTOTYPES|false
 GAMEDATA_USE_EQUIPMENT_SLOT_TABLE_CACHE|USE_EQUIPMENT_SLOT_TABLE_CACHE|false
 GAMEDATA_ENABLE_LIVE_TUNING_EVENTS||true
 GAMEDATA_AUTO_REFRESH_LIVE_TUNING||true
+GAMEDATA_LOAD_LOCALE_FILES||false
 CUSTOMGAMEOPTIONS_AUTO_UNLOCK_AVATARS|AUTO_UNLOCK_AVATARS|true
 CUSTOMGAMEOPTIONS_AUTO_UNLOCK_TEAMUPS|AUTO_UNLOCK_TEAMUPS|true
 CUSTOMGAMEOPTIONS_ALLOW_SAME_GROUP_TALENTS|ALLOW_SAME_GROUP_TALENTS|false
@@ -124,9 +102,6 @@ MTXSTORE_REAL_MONEY_URL|STORE_REAL_MONEY_URL|https://localhost/MTXStore/AddG
 MTXSTORE_REWRITE_ORIGINAL_BUNDLE_URLS||true
 MTXSTORE_BUNDLE_INFO_URL||http://localhost/bundles/
 MTXSTORE_BUNDLE_IMAGE_URL||http://localhost/bundles/images/
-PLAYERMANAGER_DATABASE_TYPE||SQLite
-GAMEOPTIONS_LEADERBOARDS_ENABLED||false
-LEADERBOARDS_DATABASE_TYPE||SQLite
 "
 
 # ── Backward-compatible legacy aliases ─────────────────────────────────────
@@ -139,48 +114,6 @@ WEBFRONTEND_ENABLE_LOGING_RATE_LIMIT|WEBFRONTEND_ENABLE_LOGIN_RATE_LIMIT
 MAX_BACKUP_NUMBER|DBMANAGER_MAX_BACKUP_NUMBER
 BACKUP_INTERVAL_MINUTES|DBMANAGER_BACKUP_INTERVAL_MINUTES
 "
-
-POSTGRESQL_CONNECTION_STRING_FILE="${POSTGRESQL_CONNECTION_STRING_FILE:-}"
-
-resolve_secret_file_var() {
-    local value_name="$1"
-    local file_name="$2"
-    local direct_is_set="${!value_name+x}"
-    local direct_value="${!value_name:-}"
-    local file_path="${!file_name:-}"
-    local file_value=""
-    local remaining=""
-
-    if [ -n "$direct_is_set" ] && [ -n "$file_path" ]; then
-        die "$value_name and $file_name are mutually exclusive"
-    fi
-    if [ -z "$file_path" ]; then
-        if [[ "$direct_value" == *$'\n'* || "$direct_value" == *$'\r'* ]]; then
-            die "$value_name must contain exactly one line"
-        fi
-        printf -v "$value_name" '%s' "$direct_value"
-        return 0
-    fi
-    if [[ "$file_path" != /* ]] || [ ! -f "$file_path" ] || [ ! -r "$file_path" ]; then
-        die "$file_name must reference a readable absolute file"
-    fi
-
-    exec 3< "$file_path"
-    IFS= read -r file_value <&3 || true
-    if [ -z "$file_value" ]; then
-        die "$file_name must not be empty"
-    fi
-    if [[ "$file_value" == *$'\r'* ]]; then
-        die "$file_name must contain exactly one line"
-    fi
-    if IFS= read -r remaining <&3 || [ -n "$remaining" ]; then
-        die "$file_name must contain exactly one line"
-    fi
-    exec 3<&-
-
-    # Do not export file-backed secrets into the container environment.
-    printf -v "$value_name" '%s' "$file_value"
-}
 
 # ── Resolve all variables ──────────────────────────────────────────────────
 
@@ -196,11 +129,9 @@ while IFS='|' read -r alias_name source_name; do
     export "$alias_name"
 done <<< "$LEGACY_REEXPORTS"
 
-resolve_secret_file_var POSTGRESQL_CONNECTION_STRING POSTGRESQL_CONNECTION_STRING_FILE
-
 # ── Validate environment variables ─────────────────────────────────────────
 # Format: VAR_NAME|TYPE
-# Supported types: port, bool, int, number, url, database_type, leaderboard_database_type
+# Supported types: port, bool, int, number, url
 
 validate_env_var() {
     local name="$1"
@@ -240,24 +171,6 @@ validate_env_var() {
                 echo "Warning: $name doesn't look like a URL: '$value'" >&2
             fi
             ;;
-        database_type)
-            case "${value,,}" in
-                sqlite|postgresql|json) ;;
-                *)
-                    printf 'Error: %s must be SQLite, PostgreSQL, or Json\n' "$name" >&2
-                    return 1
-                    ;;
-            esac
-            ;;
-        leaderboard_database_type)
-            case "${value,,}" in
-                sqlite|postgresql) ;;
-                *)
-                    printf 'Error: %s must be SQLite or PostgreSQL\n' "$name" >&2
-                    return 1
-                    ;;
-            esac
-            ;;
     esac
 }
 
@@ -272,6 +185,7 @@ GAMEDATA_LOAD_ALL_PROTOTYPES|bool
 GAMEDATA_USE_EQUIPMENT_SLOT_TABLE_CACHE|bool
 GAMEDATA_ENABLE_LIVE_TUNING_EVENTS|bool
 GAMEDATA_AUTO_REFRESH_LIVE_TUNING|bool
+GAMEDATA_LOAD_LOCALE_FILES|bool
 CUSTOMGAMEOPTIONS_AUTO_UNLOCK_AVATARS|bool
 CUSTOMGAMEOPTIONS_AUTO_UNLOCK_TEAMUPS|bool
 CUSTOMGAMEOPTIONS_ALLOW_SAME_GROUP_TALENTS|bool
@@ -286,9 +200,6 @@ MTXSTORE_ES_TO_GAZILLIONITE_CONVERSION_STEP|int
 MTXSTORE_GIFTING_OMEGA_LEVEL_REQUIRED|int
 MTXSTORE_GIFTING_INFINITY_LEVEL_REQUIRED|int
 MTXSTORE_REWRITE_ORIGINAL_BUNDLE_URLS|bool
-PLAYERMANAGER_DATABASE_TYPE|database_type
-GAMEOPTIONS_LEADERBOARDS_ENABLED|bool
-LEADERBOARDS_DATABASE_TYPE|leaderboard_database_type
 "
 
 validation_failed=0
@@ -302,21 +213,6 @@ done <<< "$VALIDATIONS"
 if [ "$validation_failed" -eq 1 ]; then
     echo "Error: environment variable validation failed. Fix the values above." >&2
     exit 1
-fi
-
-if [ "${PLAYERMANAGER_DATABASE_TYPE,,}" = postgresql ] || [ "${LEADERBOARDS_DATABASE_TYPE,,}" = postgresql ]; then
-    if ! grep -Fq '%%POSTGRESQL_CONNECTION_STRING%%' "$CONFIG_TEMPLATE_PATH"; then
-        die "PostgreSQL is not supported by this image version"
-    fi
-    if [ "${PLAYERMANAGER_DATABASE_TYPE,,}" = postgresql ] && ! grep -Fq '%%PLAYERMANAGER_DATABASE_TYPE%%' "$CONFIG_TEMPLATE_PATH"; then
-        die "PostgreSQL account/player persistence is not supported by this image version"
-    fi
-    if [ "${LEADERBOARDS_DATABASE_TYPE,,}" = postgresql ] && ! grep -Fq '%%LEADERBOARDS_DATABASE_TYPE%%' "$CONFIG_TEMPLATE_PATH"; then
-        die "PostgreSQL leaderboard persistence is not supported by this image version"
-    fi
-    if [ -z "$POSTGRESQL_CONNECTION_STRING" ]; then
-        die "POSTGRESQL_CONNECTION_STRING or POSTGRESQL_CONNECTION_STRING_FILE is required when PostgreSQL is selected"
-    fi
 fi
 
 # ── Generate Config.ini ────────────────────────────────────────────────────
@@ -336,9 +232,6 @@ while IFS='|' read -r primary _ _; do
     apply_template_substitution "%%${primary}%%" "${!primary}"
 done <<< "$ENV_VARS"
 
-# Delay secret insertion until unresolved template placeholders are validated.
-apply_template_substitution '%%POSTGRESQL_CONNECTION_STRING%%' "$POSTGRESQL_CONNECTION_STRING_MARKER"
-
 # Also substitute legacy-named placeholders that appear in older templates
 while IFS='|' read -r alias_name _; do
     [ -z "$alias_name" ] && continue
@@ -351,12 +244,6 @@ if grep -qE '%%[A-Z0-9_]+%%' "$CONFIG_OUTPUT_PATH"; then
     echo "Error: unresolved Config.ini template placeholders detected:" >&2
     grep -nE '%%[A-Z0-9_]+%%' "$CONFIG_OUTPUT_PATH" >&2
     exit 1
-fi
-
-if [ -n "$POSTGRESQL_CONNECTION_STRING_FILE" ]; then
-    apply_file_template_substitution "$POSTGRESQL_CONNECTION_STRING_MARKER" "$POSTGRESQL_CONNECTION_STRING_FILE"
-else
-    apply_template_substitution "$POSTGRESQL_CONNECTION_STRING_MARKER" "$POSTGRESQL_CONNECTION_STRING"
 fi
 
 chmod 0600 "$CONFIG_OUTPUT_PATH"

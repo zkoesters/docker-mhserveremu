@@ -8,10 +8,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- 1.0.1 fork release images and integration images for Debian and Alpine.
-- Independent PostgreSQL account/player and leaderboard persistence, including
-  Compose deployment guidance, secret handling, lifecycle, and
-  external-database limitations.
+- MHServerEmu 1.0.3 Docker image (Ubuntu and Alpine).
+- `LoadLocaleFiles` config option (`[GameData]`), controllable via
+  `GAMEDATA_LOAD_LOCALE_FILES`.
+
+### Changed
+
+- Images now build and run on .NET 10, as required by upstream 1.0.3.
+- Default image base changed from Debian `bookworm` to Ubuntu 24.04 (`noble`),
+  since Microsoft does not publish Debian-based .NET 10 images. Alpine images
+  moved to Alpine 3.24.
+- Upstream 1.0.3 pulls System.Data.SQLite from NuGet, whose managed assembly
+  requires the NuGet native binaries (hashed entry points, `linux-x64` only).
+  Both `System.Data.SQLite.dll` and `SQLite.Interop.dll` are now built from
+  System.Data.SQLite 1.0.119.0 source and swapped in as a matched pair, keeping
+  `linux/arm64` images working.
+- Build output is resolved from the built `MHServerEmu.dll` instead of a
+  hard-coded `bin/x64/Release/net8.0` path.
+- `nightly` config template synced with upstream `dev` (removed
+  `SendTimeoutMS`, added `LoadLocaleFiles`).
+- Example Compose, Kubernetes, and Helm manifests now use `1.0.3`.
+
+### Removed
+
+- Support for MHServerEmu 1.0.0 and 1.0.1 (Docker images, CI matrix, config
+  templates).
+- 1.0.1 fork and `integration-master` images, along with PostgreSQL
+  persistence support (entrypoint options, Compose overlay, tests, and docs).
+- `MHSERVEREMU_BRANCH` build arg and the `config-test` Dockerfile stage.
 
 ## [1.0.1] - 2026-04-13
 

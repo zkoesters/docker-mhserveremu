@@ -1,27 +1,26 @@
-# Parameterized Dockerfile for MHServerEmu (Debian)
+# Parameterized Dockerfile for MHServerEmu (Ubuntu)
 #
 # Build args:
 #   MHSERVEREMU_REPOSITORY - upstream MHServerEmu git repository
 #   MHSERVEREMU_REF        - git ref to fetch when MHSERVEREMU_COMMIT is empty
 #   MHSERVEREMU_COMMIT     - immutable git commit to fetch and verify
-#   MHSERVEREMU_BRANCH     - legacy git ref when MHSERVEREMU_REF is unchanged
-#   MHSERVEREMU_VERSION - directory containing Config.ini.template (e.g. "1.0.0", "nightly")
-#   SQLITE_INTEROP_VERSION         - System.Data.SQLite source version (default: 1.0.118.0)
+#   MHSERVEREMU_VERSION - directory containing Config.ini.template (e.g. "1.0.3", "nightly")
+#   SQLITE_INTEROP_VERSION         - System.Data.SQLite source version (default: 1.0.119.0)
 #   SQLITE_SOURCE_ARCHIVE_SHA256   - SHA256 for sqlite source archive
 #   APP_UID             - runtime user/group ID (default: 1654)
-#   DOTNET_SDK_TAG      - .NET SDK image tag (default: 8.0.427-bookworm-slim)
-#   DOTNET_RUNTIME_TAG  - .NET runtime image tag (default: 8.0.33-bookworm-slim)
+#   DOTNET_SDK_TAG      - .NET SDK image tag (default: 10.0.404-noble)
+#   DOTNET_RUNTIME_TAG  - .NET runtime image tag (default: 10.0.15-noble)
 #
 # Multi-arch: supports linux/amd64 and linux/arm64 via TARGETARCH.
 
-ARG DOTNET_SDK_TAG=8.0.427-bookworm-slim
-ARG DOTNET_RUNTIME_TAG=8.0.33-bookworm-slim
+ARG DOTNET_SDK_TAG=10.0.404-noble
+ARG DOTNET_RUNTIME_TAG=10.0.15-noble
 
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_TAG} AS sqlinterop-build
 
 ARG TARGETARCH
-ARG SQLITE_INTEROP_VERSION=1.0.118.0
-ARG SQLITE_SOURCE_ARCHIVE_SHA256=bb599fa265088abb8a7d4af6218cae97df8b9c8ed6f04fb940a5d564920ee6a1
+ARG SQLITE_INTEROP_VERSION=1.0.119.0
+ARG SQLITE_SOURCE_ARCHIVE_SHA256=258bd0a766fc9dc678398ca366868354b2bbe22bda90a4bd2fd505489d1a5d83
 
 COPY scripts/build-sqlinterop.sh /usr/local/bin/build-sqlinterop.sh
 
@@ -37,6 +36,7 @@ RUN set -eux \
         libc6-dev \
         make \
         unzip \
+        zlib1g-dev \
     && rm -rf /var/lib/apt/lists/* \
     && case "$TARGETARCH" in amd64|arm64) ;; *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; esac \
     && SQLITE_INTEROP_VERSION="$SQLITE_INTEROP_VERSION" \
@@ -45,51 +45,29 @@ RUN set -eux \
        OUTPUT_DIR=/out \
        WORK_DIR=/tmp/sqlinterop-build \
        /usr/local/bin/build-sqlinterop.sh \
-    && test -s /out/SQLite.Interop.dll
-
-FROM mcr.microsoft.com/dotnet/runtime:${DOTNET_RUNTIME_TAG} AS config-test
-
-ARG MHSERVEREMU_VERSION=1.0.1
-ARG APP_UID=1654
-
-RUN set -eux \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends \
-        bash \
-    && rm -rf /var/lib/apt/lists/* \
-    && install -d -o "$APP_UID" -g "$APP_UID" /usr/share/mhserveremu /data /run/mhserveremu
-
-COPY --chown=$APP_UID:$APP_UID ${MHSERVEREMU_VERSION}/Config.ini.template /usr/share/mhserveremu/Config.ini.template
-COPY --chown=$APP_UID:$APP_UID docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
-    && ln -s /run/mhserveremu/config/Config.ini /usr/share/mhserveremu/Config.ini \
-    && ln -s /run/mhserveremu/config/ConfigOverride.ini /usr/share/mhserveremu/ConfigOverride.ini
-
-USER $APP_UID
-
-ENTRYPOINT ["docker-entrypoint.sh"]
-
-CMD ["sh", "-c", "test -f /usr/share/mhserveremu/Config.ini && test -f /usr/share/mhserveremu/ConfigOverride.ini"]
+    && test -s /out/SQLite.Interop.dll \
+    && test -s /out/System.Data.SQLite.dll
 
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_TAG} AS build-stage
 
 ARG MHSERVEREMU_REPOSITORY=https://github.com/Crypto137/MHServerEmu.git
-ARG MHSERVEREMU_REF=1.0.1
+ARG MHSERVEREMU_REF=1.0.3
 ARG MHSERVEREMU_COMMIT=
-ARG MHSERVEREMU_BRANCH=1.0.1
 ARG TARGETARCH
 
 WORKDIR /tmp/MHServerEmu
 
-COPY --from=sqlinterop-build /out/SQLite.Interop.dll /tmp/SQLite.Interop.dll
+COPY --from=sqlinterop-build /out/ /tmp/sqlite/
 
-# Validate TARGETARCH (amd64/arm64),
-# then fetch the requested source, inject the source-built native library, build,
-# and test.
+# Validate TARGETARCH (amd64/arm64), then fetch the requested source, build,
+# swap in the source-built System.Data.SQLite pair, and test.
 #
-# The csproj hard-codes Interop/linux-x64/ as the source path on Linux,
-# so we write to that path regardless of architecture.
+# Upstream references the System.Data.SQLite.Core NuGet package, whose managed
+# assembly only works with its own native binaries (hashed entry points), and
+# those exist for linux-x64 only. Replace the managed assembly and native
+# library everywhere they were copied with the matched pair built from source.
+# The native library goes next to each managed copy (probed when no
+# RID-specific asset matches, e.g. arm64) and over the NuGet linux-x64 asset.
 # Upstream test projects are x64-targeted, so arm64 build-stage testing is
 # currently skipped until upstream publishes arm64-compatible test targets.
 RUN set -eux \
@@ -99,38 +77,41 @@ RUN set -eux \
         esac \
     && git init /tmp/MHServerEmu \
     && git remote add origin "$MHSERVEREMU_REPOSITORY" \
-    && MHSERVEREMU_EFFECTIVE_REF="$MHSERVEREMU_REF" \
-    && if [ "$MHSERVEREMU_REF" = "1.0.1" ] && [ -n "$MHSERVEREMU_BRANCH" ]; then \
-        MHSERVEREMU_EFFECTIVE_REF="$MHSERVEREMU_BRANCH"; \
-    fi \
     && if [ -n "$MHSERVEREMU_COMMIT" ]; then \
         git fetch --depth=1 origin "$MHSERVEREMU_COMMIT"; \
         git checkout --detach FETCH_HEAD; \
         test "$(git rev-parse HEAD)" = "$MHSERVEREMU_COMMIT"; \
     else \
-        git fetch --depth=1 origin "$MHSERVEREMU_EFFECTIVE_REF"; \
+        git fetch --depth=1 origin "$MHSERVEREMU_REF"; \
         git checkout --detach FETCH_HEAD; \
     fi \
-    && cp /tmp/SQLite.Interop.dll \
-        /tmp/MHServerEmu/src/MHServerEmu.DatabaseAccess/Interop/linux-x64/SQLite.Interop.dll \
     && dotnet restore /tmp/MHServerEmu/MHServerEmu.sln \
     && dotnet build /tmp/MHServerEmu/MHServerEmu.sln --no-restore --configuration Release \
+    && managed_targets="$(find /tmp/MHServerEmu/src -path '*/bin/*' -name System.Data.SQLite.dll)" \
+    && test -n "$managed_targets" \
+    && for target in $managed_targets; do \
+        cp /tmp/sqlite/System.Data.SQLite.dll /tmp/sqlite/SQLite.Interop.dll "$(dirname "$target")/" || exit 1; \
+    done \
+    && native_targets="$(find /tmp/MHServerEmu/src -path '*/bin/*/runtimes/linux-x64/native/SQLite.Interop.dll')" \
+    && for target in $native_targets; do cp /tmp/sqlite/SQLite.Interop.dll "$target" || exit 1; done \
+    && app_dll="$(find /tmp/MHServerEmu/src/MHServerEmu/bin -path '*/Release/*' -name MHServerEmu.dll)" \
+    && test -f "$app_dll" \
+    && cmp /tmp/sqlite/System.Data.SQLite.dll "$(dirname "$app_dll")/System.Data.SQLite.dll" \
     && if [ "$TARGETARCH" = "amd64" ]; then \
         dotnet test /tmp/MHServerEmu/MHServerEmu.sln --no-build --no-restore --configuration Release; \
     else \
         echo "Skipping dotnet test on $TARGETARCH (upstream tests are x64-targeted)."; \
-    fi
+    fi \
+    && mv "$(dirname "$app_dll")" /tmp/mhserveremu-app
 
-COPY ["Calligraphy.sip", "mu_cdata.sip", \
-    "/tmp/MHServerEmu/src/MHServerEmu/bin/x64/Release/net8.0/Data/Game/"]
+COPY ["Calligraphy.sip", "mu_cdata.sip", "/tmp/mhserveremu-app/Data/Game/"]
 
 FROM mcr.microsoft.com/dotnet/runtime:${DOTNET_RUNTIME_TAG}
 
-ARG MHSERVEREMU_VERSION=1.0.1
+ARG MHSERVEREMU_VERSION=1.0.3
 ARG MHSERVEREMU_REPOSITORY=https://github.com/Crypto137/MHServerEmu.git
-ARG MHSERVEREMU_REF=1.0.1
+ARG MHSERVEREMU_REF=1.0.3
 ARG MHSERVEREMU_COMMIT=
-ARG MHSERVEREMU_BRANCH=1.0.1
 ARG APP_UID=1654
 
 LABEL org.opencontainers.image.source="$MHSERVEREMU_REPOSITORY" \
@@ -138,13 +119,14 @@ LABEL org.opencontainers.image.source="$MHSERVEREMU_REPOSITORY" \
       io.mhserveremu.portal.ref="$MHSERVEREMU_REF"
 
 COPY --from=build-stage --chown=$APP_UID:$APP_UID \
-    ["/tmp/MHServerEmu/src/MHServerEmu/bin/x64/Release/net8.0", "/usr/share/mhserveremu"]
+    ["/tmp/mhserveremu-app", "/usr/share/mhserveremu"]
 
 RUN set -eux \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
         sqlite3 \
         wget \
+        zlib1g \
     && rm -rf /var/lib/apt/lists/* \
     && ln -s /usr/share/mhserveremu/MHServerEmu /usr/bin/MHServerEmu \
     && install -d -o "$APP_UID" -g "$APP_UID" /data /run/mhserveremu \

@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this repository.
 
 Docker image packaging for [MHServerEmu](https://github.com/Crypto137/MHServerEmu), a
 Marvel Heroes private server emulator. The repo contains two consolidated, parameterized
-Dockerfiles (Debian and Alpine), a table-driven entrypoint script, version-specific
+Dockerfiles (Ubuntu and Alpine), a table-driven entrypoint script, version-specific
 `Config.ini.template` files, and Makefile-based build/test automation.
 
 Primary languages: Bash, Dockerfile, YAML, INI templates.
@@ -18,17 +18,17 @@ Primary languages: Bash, Dockerfile, YAML, INI templates.
 make build
 
 # Build a specific version
-make build VERSION=1.0.0
+make build VERSION=1.0.3
 
 # Build only the alpine variant of a version
-make build VERSION=1.0.0 VARIANT=alpine
+make build VERSION=1.0.3 VARIANT=alpine
 
 # Build then test (full pipeline)
 make all
 ```
 
 Supported versions are inferred from directories containing a `Config.ini.template`
-(currently `1.0.0`, `1.0.1`, `nightly`). The `nightly` version tracks the `dev`
+(currently `1.0.3`, `nightly`). The `nightly` version tracks the `dev`
 branch upstream; all others track a branch matching the directory name.
 
 ## Test commands
@@ -38,10 +38,10 @@ branch upstream; all others track a branch matching the directory name.
 make test
 
 # Run tests for a single version (fastest single-target test)
-make test VERSION=1.0.0
+make test VERSION=1.0.3
 
 # Run tests for a single version + variant
-make test VERSION=1.0.0 VARIANT=alpine
+make test VERSION=1.0.3 VARIANT=alpine
 ```
 
 Tests use the [docker-library/official-images](https://github.com/docker-library/official-images)
@@ -108,7 +108,7 @@ not new imperative code.
   `rm -rf /var/lib/apt/lists/*` in the same layer.
 - `apk add` always includes `--no-cache`.
 - Validate `TARGETARCH` early; fail fast with a descriptive message for unsupported values.
-- Pin base image tags (e.g. `8.0.419-bookworm-slim`) — do not use `latest` or
+- Pin base image tags (e.g. `10.0.404-noble`) — do not use `latest` or
   unversioned tags. Renovate manages these updates.
 - `ARG` before `FROM` when the arg is used in the `FROM` line.
 
@@ -123,7 +123,7 @@ not new imperative code.
 - Environment variables: `UPPER_SNAKE_CASE`, namespaced by component
   (e.g. `FRONTEND_PORT`, `WEBFRONTEND_ADDRESS`, `CUSTOMGAMEOPTIONS_AUTO_UNLOCK_AVATARS`).
 - Shell functions: `lower_snake_case`.
-- Make targets: `lower-kebab-case` (e.g. `build-1.0.0`, `test-prepare`).
+- Make targets: `lower-kebab-case` (e.g. `build-1.0.3`, `test-prepare`).
 
 ### Comments
 

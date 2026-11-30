@@ -37,14 +37,11 @@ FileSplitOutput=false
 ;                   Can be an IP address (e.g. 192.168.1.2) or a URL (e.g. fes2.marvelheroes.com).
 ; ReceiveTimeoutMS: Number of milliseconds the server waits before closing the connection when trying to receive data from a client.
 ;                   Set to 0 to wait indefinitely.
-;    SendTimeoutMS: Number of milliseconds the server waits before closing the connection when trying to send data to a client.
-;                   Set to 0 to wait indefinitely.
 
 BindIP=%%FRONTEND_BIND_IP%%
 Port=%%FRONTEND_PORT%%
 PublicAddress=%%FRONTEND_PUBLIC_ADDRESS%%
 ReceiveTimeoutMS=60000
-SendTimeoutMS=6000
 
 [WebFrontend]
 ;                 Address: Address for the web frontend to listen on.
@@ -87,7 +84,7 @@ UseWhitelist=false
 ShowNewsOnLogin=false
 NewsUrl=%%PLAYERMANAGER_NEWS_URL%%
 ServerCapacity=0
-MaxLoginQueueClients=10000
+MaxLoginQueueClients=8192
 EnableTownPlayerLimit=false
 
 [SQLiteDBManager]
@@ -125,7 +122,7 @@ PlayerName=Player
 
 ServerName=MHServerEmu
 ServerPrestigeLevel=6
-MotdText=Welcome back to Marvel Heroes! Type !commands to see a list of available server commands.
+MotdText=Welcome to Marvel Heroes! Type !commands for a list of available server commands.
 LogPrivateChatRooms=false
 EnableChatTips=false
 ChatTipFileName=ChatTips.txt
@@ -141,10 +138,16 @@ NumWorkerThreads=1
 ;          LoadAllPrototypes: Preloads all prototypes on server start. Makes server start slower, but removes lag spikes during the game when data is loaded for the first time.
 ; UseEquipmentSlotTableCache: Enables caching for the EquipmentSlotTable. Makes server start slower if not used with LoadAllPrototypes.
 ;         EnablePatchManager: Enables Prototype Patch Manager. Fixes mission bugs and prototype errors.
+;     EnableLiveTuningEvents: Applies events based on the current date when loading Live Tuning data.
+;      AutoRefreshLiveTuning: Automatically reloads Live Tuning data when the daily mission reset happens. Requires EnableLiveTuningEvents.
+;            LoadLocaleFiles: Enables loading of locale files from Data\Game\Loco.
 
 LoadAllPrototypes=%%GAMEDATA_LOAD_ALL_PROTOTYPES%%
 UseEquipmentSlotTableCache=%%GAMEDATA_USE_EQUIPMENT_SLOT_TABLE_CACHE%%
 EnablePatchManager=true
+EnableLiveTuningEvents=%%GAMEDATA_ENABLE_LIVE_TUNING_EVENTS%%
+AutoRefreshLiveTuning=%%GAMEDATA_AUTO_REFRESH_LIVE_TUNING%%
+LoadLocaleFiles=%%GAMEDATA_LOAD_LOCALE_FILES%%
 
 [GameOptions]
 ; NOTE: These options are sent from the server to the client and affect the UI in many cases.

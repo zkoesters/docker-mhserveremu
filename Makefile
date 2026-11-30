@@ -4,8 +4,8 @@
 #   make build                              Build all image versions and variants.
 #   make test                               Run the test suite against all images.
 #   make all                                Build then test.
-#   make build VERSION=1.0.0                Build a specific version (default + alpine).
-#   make build VERSION=1.0.0 VARIANT=alpine Build only the alpine variant.
+#   make build VERSION=1.0.3                Build a specific version (default + alpine).
+#   make build VERSION=1.0.3 VARIANT=alpine Build only the alpine variant.
 #
 # Dependencies:
 #   - Docker (with Buildx)
@@ -19,10 +19,7 @@ MHSERVEREMU_REPOSITORY ?= https://github.com/Crypto137/MHServerEmu.git
 MHSERVEREMU_REF ?= $(call branch,$(VERSION))
 MHSERVEREMU_COMMIT ?=
 
-LATEST_VERSION=1.0.1
-POSTGRESQL_TEST_VERSIONS=1.0.1-fork integration-master
-postgresql_schema_version_1.0.1-fork=6
-postgresql_schema_version_integration-master=7
+LATEST_VERSION=1.0.3
 do_default=true
 do_alpine=true
 
@@ -42,16 +39,11 @@ ALL_VERSIONS := $(sort $(foreach cfg,$(wildcard */Config.ini.template),$(cfg:%/C
 # Versions whose directory name matches the branch are handled by the
 # default value; only add entries here for exceptions (e.g. nightly→dev).
 branch_nightly=dev
-repository_1.0.1-fork=https://github.com/zkoesters/MHServerEmu.git
-branch_1.0.1-fork=1.0.1-fork.2
-repository_integration-master=https://github.com/zkoesters/MHServerEmu.git
-branch_integration-master=integration/master
 
 # Resolve the git branch for a given version. Falls back to the version
-# name itself when no explicit mapping exists (e.g. "1.0.0" → "1.0.0").
+# name itself when no explicit mapping exists (e.g. "1.0.3" → "1.0.3").
 branch = $(or $(branch_$(1)),$(1))
 repository = $(or $(repository_$(1)),$(MHSERVEREMU_REPOSITORY))
-postgresql_schema_version = $(postgresql_schema_version_$(1))
 
 ifdef VERSION
 ifeq (,$(filter $(VERSION),$(ALL_VERSIONS)))
@@ -120,10 +112,6 @@ ifeq ($(do_default),true)
 endif
 ifeq ($(do_alpine),true)
 	$(OFFIMG_LOCAL_CLONE)/test/run.sh -c $(OFFIMG_LOCAL_CLONE)/test/config.sh -c test/mhserveremu-config.sh $(REPO_NAME)/$(IMAGE_NAME):$1-alpine
-endif
-ifneq (,$(filter $1,$(POSTGRESQL_TEST_VERSIONS)))
-	$(if $(filter true,$(do_default)),test/postgresql-image.sh $(REPO_NAME)/$(IMAGE_NAME):$1 $(call postgresql_schema_version,$1))
-	$(if $(filter true,$(do_alpine)),test/postgresql-image.sh $(REPO_NAME)/$(IMAGE_NAME):$1-alpine $(call postgresql_schema_version,$1))
 endif
 endef
 $(foreach version,$(VERSIONS),$(eval $(call test-version,$(version))))

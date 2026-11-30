@@ -13,15 +13,14 @@ on:
       - "README.md"
       - "CHANGELOG.md"
       - "deploy/docker/compose/docker-compose.yaml"
-      - "deploy/docker/compose/docker-compose.postgresql.yaml"
       - "deploy/docker/compose/README.md"
       - "deploy/docker/compose/.env.example"
       - ".editorconfig"
       - ".editorconfig-checker.json"
       - ".hadolint.yaml"
       - ".github/workflows/docker-build-push.yml"
-      - ".github/workflows/docker-image-1.0.1-fork.yml"
-      - ".github/workflows/docker-image-integration.yml"
+      - ".github/workflows/docker-image.yml"
+      - ".github/workflows/docker-image-nightly.yml"
       - ".github/workflows/test.yml"
 permissions:
   contents: read
@@ -33,8 +32,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Fork and integration image contract
-        run: test/fork-integration-contract.sh
       - name: ShellCheck
         uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # v2.0.0
         with:
@@ -61,11 +58,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - version: '1.0.0'
-          - version: '1.0.1'
+          - version: '1.0.3'
           - version: 'nightly'
-          - version: '1.0.1-fork'
-          - version: 'integration-master'
     timeout-minutes: 15
     steps:
       - name: Checkout
@@ -81,26 +75,3 @@ jobs:
       - name: Run tests
         run: make test-${{ matrix.version }}
 
-  config-test:
-    name: Config Test (${{ matrix.variant }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - variant: debian
-            dockerfile: Dockerfile
-            image: mhserveremu-config-test-debian
-          - variant: alpine
-            dockerfile: Dockerfile.alpine
-            image: mhserveremu-config-test-alpine
-    timeout-minutes: 5
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build fork config test image
-        run: docker build --target config-test --build-arg MHSERVEREMU_VERSION=1.0.1-fork --tag ${{ matrix.image }}-1.0.1-fork --file ${{ matrix.dockerfile }} .
-      - name: Build integration config test image
-        run: docker build --target config-test --build-arg MHSERVEREMU_VERSION=integration-master --tag ${{ matrix.image }}-integration-master --file ${{ matrix.dockerfile }} .
-      - name: Run fork and integration config test contract
-        run: test/fork-integration-config.sh ${{ matrix.image }}-1.0.1-fork ${{ matrix.image }}-integration-master

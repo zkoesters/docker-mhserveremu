@@ -12,14 +12,14 @@
 ## Primary Stack
 | Layer | Technology | Notes |
 |-------|-----------|-------|
-| Packaging | Docker (multi-stage) | Debian + Alpine variants kept in sync |
-| Runtime | .NET 8 (`net8.0`) | Clones and builds upstream MHServerEmu during Docker image build; this repo defines the images/packaging |
+| Packaging | Docker (multi-stage) | Ubuntu + Alpine variants kept in sync |
+| Runtime | .NET 10 (`net10.0`) | Clones and builds upstream MHServerEmu during Docker image build; this repo defines the images/packaging |
 | Config | Bash + INI templates | `%%UPPER_SNAKE_CASE%%` placeholders |
 | Automation | GNU Make | Version/variant matrix via `define`/`foreach` |
 | Base images | Pinned tags | Renovate manages updates — never use `latest` |
 
-Supported versions inferred from `*/Config.ini.template` directories (`1.0.0`, `1.0.1`, `nightly`).
-`nightly` tracks upstream `master`; all others track a branch matching the directory name.
+Supported versions inferred from `*/Config.ini.template` directories (`1.0.3`, `nightly`).
+`nightly` tracks upstream `dev`; all others track a branch matching the directory name.
 
 ## Code Patterns
 
@@ -65,7 +65,7 @@ trap cleanup EXIT
 
 ### Dockerfile pattern (multi-stage)
 ```dockerfile
-ARG DOTNET_SDK_TAG=8.0.419-bookworm-slim   # ARG before FROM when used in FROM
+ARG DOTNET_SDK_TAG=10.0.404-noble   # ARG before FROM when used in FROM
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_TAG} AS sqlinterop-build
 # Stage names: sqlinterop-build, build-stage, final (unnamed)
 
@@ -91,7 +91,7 @@ verify_sha256 "$SQLITE_SOURCE_ARCHIVE_SHA256" "$archive_path"
 | Config placeholders | `%%UPPER_SNAKE_CASE%%` | `%%FRONTEND_PORT%%` |
 | Shell functions | `lower_snake_case` | `resolve_env_var`, `validate_work_dir` |
 | Files | `kebab-case` | `docker-entrypoint.sh`, `build-sqlinterop.sh` |
-| Make targets | `lower-kebab-case` | `build-1.0.0`, `test-prepare` |
+| Make targets | `lower-kebab-case` | `build-1.0.3`, `test-prepare` |
 
 ## Code Standards
 - All scripts pass ShellCheck without warnings; suppressions require `# shellcheck disable=SCxxxx  # reason`
@@ -116,7 +116,7 @@ verify_sha256 "$SQLITE_SOURCE_ARCHIVE_SHA256" "$archive_path"
 | File | Purpose |
 |------|---------|
 | `docker-entrypoint.sh` | ENV_VARS / VALIDATIONS / LEGACY_REEXPORTS tables; template substitution |
-| `Dockerfile` | Debian multi-stage build (sqlinterop-build → build-stage → final) |
+| `Dockerfile` | Ubuntu multi-stage build (sqlinterop-build → build-stage → final) |
 | `Dockerfile.alpine` | Alpine variant — kept in sync with `Dockerfile` |
 | `scripts/build-sqlinterop.sh` | SHA256 verification, arch validation, cleanup trap patterns |
 | `Makefile` | Version/variant matrix, `define`/`foreach` build targets |

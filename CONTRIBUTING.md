@@ -19,14 +19,14 @@ for building, testing, and submitting changes.
 make build
 
 # Build a specific version
-make build VERSION=1.0.0
+make build VERSION=1.0.3
 
 # Build only the alpine variant
-make build VERSION=1.0.0 VARIANT=alpine
+make build VERSION=1.0.3 VARIANT=alpine
 ```
 
 The build uses two consolidated Dockerfiles at the repo root (`Dockerfile` for
-Debian, `Dockerfile.alpine` for Alpine). Build args `MHSERVEREMU_BRANCH` and
+Ubuntu, `Dockerfile.alpine` for Alpine). Build args `MHSERVEREMU_REF` and
 `MHSERVEREMU_VERSION` are set automatically by the Makefile.
 
 ### SQLInterop build pipeline
@@ -49,15 +49,15 @@ When upgrading `SQLite.Interop` source inputs:
 3. Build both variants:
 
 ```bash
-make build VERSION=1.0.0 VARIANT=default
-make build VERSION=1.0.0 VARIANT=alpine
+make build VERSION=1.0.3 VARIANT=default
+make build VERSION=1.0.3 VARIANT=alpine
 ```
 
 4. Run tests for both variants:
 
 ```bash
-make test VERSION=1.0.0 VARIANT=default
-make test VERSION=1.0.0 VARIANT=alpine
+make test VERSION=1.0.3 VARIANT=default
+make test VERSION=1.0.3 VARIANT=alpine
 ```
 
 5. If CI cache is enabled, validate first-run populate and subsequent cache hits.
@@ -79,7 +79,7 @@ make test VERSION=1.0.0 VARIANT=alpine
 make test
 
 # Run tests for a specific version
-make test VERSION=1.0.0
+make test VERSION=1.0.3
 ```
 
 Tests use the [docker-library/official-images](https://github.com/docker-library/official-images)
@@ -106,14 +106,13 @@ The test script (`test/tests/mhserveremu-basics/run.sh`) validates:
 
 ```
 .
-├── Dockerfile              # Consolidated Debian Dockerfile (parameterized)
+├── Dockerfile              # Consolidated Ubuntu Dockerfile (parameterized)
 ├── Dockerfile.alpine       # Consolidated Alpine Dockerfile (parameterized)
 ├── docker-entrypoint.sh    # Table-driven entrypoint (env resolution + Config.ini generation)
 ├── start-server            # Simple exec wrapper for MHServerEmu
 ├── Makefile                # Build and test automation
-├── 1.0.0/                  # Version-specific Config.ini.template (+ legacy Dockerfiles)
-├── 1.0.1/                  # Version-specific Config.ini.template
-├── nightly/                # Nightly Config.ini.template (+ legacy Dockerfiles)
+├── 1.0.3/                  # Version-specific Config.ini.template
+├── nightly/                # Nightly Config.ini.template
 ├── deploy/                 # Docker Compose and Kubernetes deployment examples
 ├── test/                   # Test configuration and scripts
 └── .github/workflows/      # CI/CD pipelines

@@ -2,75 +2,35 @@
 
 The `zkoesters/mhserveremu` image provides tags for running [MHServerEmu](https://github.com/Crypto137/MHServerEmu).
 
-# Versions (2026-08-25)
+# Versions (2026-11-30)
 
-Recommended version for the new users: `zkoesters/mhserveremu:1.0.1`
+Recommended version for the new users: `zkoesters/mhserveremu:1.0.3`
 
-### Debian based:
+### Ubuntu based:
 
-| DockerHub image                                                                                                   | Dockerfile                                                                                 | OS              | dotnet | MHServerEmu |
-|-------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|-----------------|--------|-------------|
-| [zkoesters/mhserveremu:1.0.0](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.0)     | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile)         | debian:bookworm | 8.0.33 | 1.0.0       |
-| [zkoesters/mhserveremu:1.0.1](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.1)     | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile)         | debian:bookworm | 8.0.33 | 1.0.1       |
-| [zkoesters/mhserveremu:nightly](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile)         | debian:bookworm | 8.0.33 | dev         |
-| [zkoesters/mhserveremu:1.0.1-fork.2](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.1-fork.2) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | debian:bookworm | 8.0.29 | 1.0.1-fork.2 |
-| [zkoesters/mhserveremu:integration-master](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=integration-master) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | debian:bookworm | 8.0.29 | integration/master |
+| DockerHub image | Dockerfile | OS | dotnet | MHServerEmu |
+|-----------------|------------|----|--------|-------------|
+| [zkoesters/mhserveremu:1.0.3](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.3) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | 1.0.3 |
+| [zkoesters/mhserveremu:nightly](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | dev |
 
 ### Alpine based:
 
-| DockerHub image                                                                                                                 | Dockerfile                                                                                       | OS          | dotnet | MHServerEmu |
-|---------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|-------------|--------|-------------|
-| [zkoesters/mhserveremu:1.0.0-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.0-alpine)     | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.23 | 8.0.29 | 1.0.0       |
-| [zkoesters/mhserveremu:1.0.1-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.1-alpine)     | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.23 | 8.0.29 | 1.0.1       |
-| [zkoesters/mhserveremu:nightly-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.23 | 8.0.29 | dev         |
-| [zkoesters/mhserveremu:1.0.1-fork.2-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.1-fork.2-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.23 | 8.0.29 | 1.0.1-fork.2 |
-| [zkoesters/mhserveremu:integration-master-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=integration-master-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.23 | 8.0.29 | integration/master |
+| DockerHub image | Dockerfile | OS | dotnet | MHServerEmu |
+|-----------------|------------|----|--------|-------------|
+| [zkoesters/mhserveremu:1.0.3-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.3-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | 1.0.3 |
+| [zkoesters/mhserveremu:nightly-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | dev |
 
-## 1.0.1 fork release images
-
-`zkoesters/mhserveremu:1.0.1-fork.2` and
-`zkoesters/mhserveremu:1.0.1-fork.2-alpine` are pinned to the published fork release
-from `https://github.com/zkoesters/MHServerEmu.git` at
-`1.0.1-fork.2` (commit `738b0881fdfa9dc9983301f4fddd727dd34bceaa`).
-
-## Integration images
-
-`zkoesters/mhserveremu:integration-master` and
-`zkoesters/mhserveremu:integration-master-alpine` track
-`https://github.com/zkoesters/MHServerEmu.git` at `integration/master`.
-`integration-master` is mutable and follows the current integration tip; record
-and deploy an immutable image digest for a reproducible deployment.
-
-Both image lines expose independent `PLAYERMANAGER_DATABASE_TYPE` and `LEADERBOARDS_DATABASE_TYPE` selectors.
-Select `SQLite` or `PostgreSQL` for each store, and use
-`GAMEOPTIONS_LEADERBOARDS_ENABLED=true` to enable leaderboards. Either PostgreSQL
-selection requires the shared connection string. Supply its Npgsql value through
-exactly one of these variables:
-
-- `POSTGRESQL_CONNECTION_STRING` is suitable only for short-lived local
-  testing. Environment values are visible to container inspection tools and
-  can be accidentally retained in shell history, Compose files, or `.env`
-  files.
-- `POSTGRESQL_CONNECTION_STRING_FILE` is the preferred deployment option.
-  Set it to an absolute path for a single-line, non-empty, read-only mounted
-  secret. Do not put credentials in the repository or an `.env` file.
-
-PostgreSQL requires a reachable database before the server starts. The
-PostgreSQL integration overlay keeps the database port private and stores its
-data in a named volume; verify the merged Compose configuration before starting
-it. The overlay is not an external-database configuration because it creates a
-local `postgresql` service. It uses fixed, coordinated local defaults and a
-direct connection string, so it does not provide file-backed secret support or
-custom credentials through `.env`. Use a separate, reviewed Compose override
-for external databases, file secrets, or custom credentials.
-
-Fresh PostgreSQL schemas seed five known test accounts with the password `123`;
-secure or replace those accounts before any public exposure.
+Images for MHServerEmu `1.0.0`, `1.0.1`, `1.0.1-fork.2`, and `integration-master`
+are no longer built. Existing tags remain on Docker Hub but receive no updates.
 
 ## Build internals: SQLInterop
 
-`SQLite.Interop.dll` is built from pinned `System.Data.SQLite` source during image
-builds (Debian and Alpine), instead of downloading third-party prebuilt binaries.
+`System.Data.SQLite.dll` and its native `SQLite.Interop.dll` are built as a matched
+pair from pinned `System.Data.SQLite` source during image builds (Ubuntu and
+Alpine), replacing the copies upstream pulls from the `System.Data.SQLite.Core`
+NuGet package. The NuGet managed assembly only works with the NuGet native
+binaries (they use hashed entry point names), and those are published for
+`linux-x64` only, so they cannot support `linux/arm64`.
 
 ### Why this approach
 
@@ -83,7 +43,9 @@ builds (Debian and Alpine), instead of downloading third-party prebuilt binaries
 - `scripts/build-sqlinterop.sh`: source download, checksum verification, build,
   and architecture verification.
 - `Dockerfile` / `Dockerfile.alpine`: `sqlinterop-build` stage compiles and exports
-  `/out/SQLite.Interop.dll`, then `build-stage` injects it into MHServerEmu.
+  `/out/SQLite.Interop.dll` and `/out/System.Data.SQLite.dll`, then `build-stage`
+  copies both over every NuGet copy in the build output (the native library also
+  goes next to each managed copy, where it is found on `arm64`).
 
 ### Pinned inputs
 
@@ -105,61 +67,52 @@ These are exposed as Docker build args and are intentionally explicit for review
 
 The images expose environment variables to generate `Config.ini` at container start.
 
-Supported variable set (`1.0.0`, `1.0.1`, and `nightly`):
+Supported variable set (`1.0.3` and `nightly`):
 
-| Environment Variable                                  | Default                                    | 1.0.0              | 1.0.1              | Nightly            |
-|-------------------------------------------------------|--------------------------------------------|--------------------|--------------------|--------------------|
-| `FRONTEND_BIND_IP`                                    | `127.0.0.1`                                | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `FRONTEND_PORT`                                       | `4306`                                     | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `FRONTEND_PUBLIC_ADDRESS`                             | `127.0.0.1`                                | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `WEBFRONTEND_ADDRESS`                                 | `localhost`                                | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `WEBFRONTEND_PORT`                                    | `8080`                                     | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `WEBFRONTEND_ENABLE_LOGIN_RATE_LIMIT`                 | `false`                                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `WEBFRONTEND_ENABLE_LOGING_RATE_LIMIT`                | `false`                                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `PLAYERMANAGER_USE_JSON_DB_MANAGER`                   | `false`                                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `PLAYERMANAGER_NEWS_URL`                              | `http://localhost/news`                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `DBMANAGER_MAX_BACKUP_NUMBER`                         | `5`                                        | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `DBMANAGER_BACKUP_INTERVAL_MINUTES`                   | `15`                                       | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `GAMEDATA_LOAD_ALL_PROTOTYPES`                        | `false`                                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `GAMEDATA_USE_EQUIPMENT_SLOT_TABLE_CACHE`             | `false`                                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `GAMEDATA_ENABLE_LIVE_TUNING_EVENTS`                  | `true`                                     | :x:                | :white_check_mark: | :white_check_mark: |
-| `GAMEDATA_AUTO_REFRESH_LIVE_TUNING`                   | `true`                                     | :x:                | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_AUTO_UNLOCK_AVATARS`               | `true`                                     | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_AUTO_UNLOCK_TEAMUPS`               | `true`                                     | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_ALLOW_SAME_GROUP_TALENTS`          | `false`                                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_DISABLE_INSTANCED_LOOT`            | `false`                                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_DISABLE_ACCOUNT_BINDING`           | `false`                                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_DISABLE_CHARACTER_BINDING`         | `true`                                     | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_USE_PRESTIGE_LOOT_TABLE`           | `false`                                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_APPLY_HIDDEN_PVP_DAMAGE_MODIFIERS` | `false`                                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_GAZILLIONITE_BALANCE_FOR_NEW_ACCOUNTS`      | `10000`                                    | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_ES_TO_GAZILLIONITE_CONVERSION_RATIO`        | `2.25`                                     | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_ES_TO_GAZILLIONITE_CONVERSION_STEP`         | `4`                                        | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_GIFTING_OMEGA_LEVEL_REQUIRED`               | `0`                                        | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_GIFTING_INFINITY_LEVEL_REQUIRED`            | `0`                                        | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_HOME_PAGE_URL`                              | `http://localhost/store`                   | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_HOME_BANNER_PAGE_URL`                       | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_HEROES_BANNER_PAGE_URL`                     | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_COSTUMES_BANNER_PAGE_URL`                   | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_BOOSTS_BANNER_PAGE_URL`                     | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_CHESTS_BANNER_PAGE_URL`                     | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_SPECIALS_BANNER_PAGE_URL`                   | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_REAL_MONEY_URL`                             | `https://localhost/MTXStore/AddG`          | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_REWRITE_ORIGINAL_BUNDLE_URLS`               | `true`                                     | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_BUNDLE_INFO_URL`                            | `http://localhost/bundles/`                | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_BUNDLE_IMAGE_URL`                           | `http://localhost/bundles/images/`         | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+| Environment Variable                                  | Default                                    | 1.0.3              | Nightly            |
+|-------------------------------------------------------|--------------------------------------------|--------------------|--------------------|
+| `FRONTEND_BIND_IP`                                    | `127.0.0.1`                                | :white_check_mark: | :white_check_mark: |
+| `FRONTEND_PORT`                                       | `4306`                                     | :white_check_mark: | :white_check_mark: |
+| `FRONTEND_PUBLIC_ADDRESS`                             | `127.0.0.1`                                | :white_check_mark: | :white_check_mark: |
+| `WEBFRONTEND_ADDRESS`                                 | `localhost`                                | :white_check_mark: | :white_check_mark: |
+| `WEBFRONTEND_PORT`                                    | `8080`                                     | :white_check_mark: | :white_check_mark: |
+| `WEBFRONTEND_ENABLE_LOGIN_RATE_LIMIT`                 | `false`                                    | :white_check_mark: | :white_check_mark: |
+| `WEBFRONTEND_ENABLE_LOGING_RATE_LIMIT`                | `false`                                    | :white_check_mark: | :white_check_mark: |
+| `PLAYERMANAGER_USE_JSON_DB_MANAGER`                   | `false`                                    | :white_check_mark: | :white_check_mark: |
+| `PLAYERMANAGER_NEWS_URL`                              | `http://localhost/news`                    | :white_check_mark: | :white_check_mark: |
+| `DBMANAGER_MAX_BACKUP_NUMBER`                         | `5`                                        | :white_check_mark: | :white_check_mark: |
+| `DBMANAGER_BACKUP_INTERVAL_MINUTES`                   | `15`                                       | :white_check_mark: | :white_check_mark: |
+| `GAMEDATA_LOAD_ALL_PROTOTYPES`                        | `false`                                    | :white_check_mark: | :white_check_mark: |
+| `GAMEDATA_USE_EQUIPMENT_SLOT_TABLE_CACHE`             | `false`                                    | :white_check_mark: | :white_check_mark: |
+| `GAMEDATA_ENABLE_LIVE_TUNING_EVENTS`                  | `true`                                     | :white_check_mark: | :white_check_mark: |
+| `GAMEDATA_AUTO_REFRESH_LIVE_TUNING`                   | `true`                                     | :white_check_mark: | :white_check_mark: |
+| `GAMEDATA_LOAD_LOCALE_FILES`                          | `false`                                    | :white_check_mark: | :white_check_mark: |
+| `CUSTOMGAMEOPTIONS_AUTO_UNLOCK_AVATARS`               | `true`                                     | :white_check_mark: | :white_check_mark: |
+| `CUSTOMGAMEOPTIONS_AUTO_UNLOCK_TEAMUPS`               | `true`                                     | :white_check_mark: | :white_check_mark: |
+| `CUSTOMGAMEOPTIONS_ALLOW_SAME_GROUP_TALENTS`          | `false`                                    | :white_check_mark: | :white_check_mark: |
+| `CUSTOMGAMEOPTIONS_DISABLE_INSTANCED_LOOT`            | `false`                                    | :white_check_mark: | :white_check_mark: |
+| `CUSTOMGAMEOPTIONS_DISABLE_ACCOUNT_BINDING`           | `false`                                    | :white_check_mark: | :white_check_mark: |
+| `CUSTOMGAMEOPTIONS_DISABLE_CHARACTER_BINDING`         | `true`                                     | :white_check_mark: | :white_check_mark: |
+| `CUSTOMGAMEOPTIONS_USE_PRESTIGE_LOOT_TABLE`           | `false`                                    | :white_check_mark: | :white_check_mark: |
+| `CUSTOMGAMEOPTIONS_APPLY_HIDDEN_PVP_DAMAGE_MODIFIERS` | `false`                                    | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_GAZILLIONITE_BALANCE_FOR_NEW_ACCOUNTS`      | `10000`                                    | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_ES_TO_GAZILLIONITE_CONVERSION_RATIO`        | `2.25`                                     | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_ES_TO_GAZILLIONITE_CONVERSION_STEP`         | `4`                                        | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_GIFTING_OMEGA_LEVEL_REQUIRED`               | `0`                                        | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_GIFTING_INFINITY_LEVEL_REQUIRED`            | `0`                                        | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_HOME_PAGE_URL`                              | `http://localhost/store`                   | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_HOME_BANNER_PAGE_URL`                       | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_HEROES_BANNER_PAGE_URL`                     | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_COSTUMES_BANNER_PAGE_URL`                   | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_BOOSTS_BANNER_PAGE_URL`                     | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_CHESTS_BANNER_PAGE_URL`                     | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_SPECIALS_BANNER_PAGE_URL`                   | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_REAL_MONEY_URL`                             | `https://localhost/MTXStore/AddG`          | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_REWRITE_ORIGINAL_BUNDLE_URLS`               | `true`                                     | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_BUNDLE_INFO_URL`                            | `http://localhost/bundles/`                | :white_check_mark: | :white_check_mark: |
+| `MTXSTORE_BUNDLE_IMAGE_URL`                           | `http://localhost/bundles/images/`         | :white_check_mark: | :white_check_mark: |
 
-PostgreSQL backend selectors (`1.0.1-fork.2` and `integration-master`):
-
-| Environment Variable                | Default  | 1.0.1 Fork | Integration |
-|-------------------------------------|----------|------------|-------------|
-| `PLAYERMANAGER_DATABASE_TYPE`       | `SQLite` | :white_check_mark: | :white_check_mark: |
-| `GAMEOPTIONS_LEADERBOARDS_ENABLED`  | `false`  | :white_check_mark: | :white_check_mark: |
-| `LEADERBOARDS_DATABASE_TYPE`        | `SQLite` | :white_check_mark: | :white_check_mark: |
-| `POSTGRESQL_CONNECTION_STRING`      |          | :white_check_mark: | :white_check_mark: |
-| `POSTGRESQL_CONNECTION_STRING_FILE` |          | :white_check_mark: | :white_check_mark: |
-
-Temporary compatibility aliases (accepted by `1.0.0`, `1.0.1`, and `nightly`, but use the preferred names above in new deployments):
+Temporary compatibility aliases (accepted by `1.0.3` and `nightly`, but use the preferred names above in new deployments):
 
 | Legacy variable                         | Preferred variable                               |
 |-----------------------------------------|--------------------------------------------------|
@@ -188,6 +141,18 @@ Temporary compatibility aliases (accepted by `1.0.0`, `1.0.1`, and `nightly`, bu
 | `STORE_CHESTS_BANNER_PAGE_URL`          | `MTXSTORE_CHESTS_BANNER_PAGE_URL`                |
 | `STORE_SPECIALS_BANNER_PAGE_URL`        | `MTXSTORE_SPECIALS_BANNER_PAGE_URL`              |
 | `STORE_REAL_MONEY_URL`                  | `MTXSTORE_REAL_MONEY_URL`                        |
+
+## Migration: `1.0.1` -> `1.0.3`
+
+1. Update image tags to `zkoesters/mhserveremu:1.0.3` (or `1.0.3-alpine`).
+2. The default image is now based on Ubuntu 24.04 (`noble`) instead of Debian
+   `bookworm`, and the Alpine image on Alpine 3.24. Both run .NET 10, which
+   upstream `1.0.3` requires.
+3. Upstream removed the `[Frontend]` `SendTimeoutMS` option and added
+   `[GameData]` `LoadLocaleFiles` (set with `GAMEDATA_LOAD_LOCALE_FILES`).
+4. Upstream `1.0.3` migrates `Account.db` to a newer schema version on first
+   start, and older images refuse to open the migrated file. Back up `/data`
+   before upgrading.
 
 ## Migration: `0.7.0` -> `1.0.0`
 
