@@ -11,7 +11,7 @@ volumes:
     mhserveremu-data:
 services:
   mhserveremu:
-    image: zkoesters/mhserveremu:1.0.1
+    image: zkoesters/mhserveremu:1.0.3
     env_file:
       - path: .env
         required: false

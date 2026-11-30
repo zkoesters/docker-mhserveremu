@@ -6,10 +6,16 @@ usage() {
     cat <<'EOF'
 Usage: build-sqlinterop.sh [--help]
 
-Build SQLite.Interop.dll from pinned System.Data.SQLite source.
+Build a matched System.Data.SQLite.dll (netstandard2.1) and SQLite.Interop.dll
+pair from pinned System.Data.SQLite source.
+
+The NuGet System.Data.SQLite.Core package pairs its managed assembly with
+native binaries that export hashed entry point names, and ships no linux-arm64
+binary. A native library built from the public source exports plain names, so
+it only works with a managed assembly built from the same source.
 
 Required environment variables:
-  SQLITE_INTEROP_VERSION            Version, e.g. 1.0.118.0
+  SQLITE_INTEROP_VERSION            Version, e.g. 1.0.119.0
   SQLITE_SOURCE_ARCHIVE_SHA256      SHA256 for source archive
 
 Optional environment variables:
@@ -195,10 +201,12 @@ main() {
     local extracted_root
     local compile_script
     local dll_path=""
+    local managed_path=""
 
     require_command curl
     require_command unzip
     require_command chmod
+    require_command dotnet
 
     validate_work_dir "$work_dir"
 
@@ -260,8 +268,20 @@ main() {
 
     verify_output_architecture "${TARGETARCH:-}" "${output_dir}/SQLite.Interop.dll"
 
+    log "Compiling System.Data.SQLite.dll (netstandard2.1)"
+    dotnet build "${extracted_root}/System.Data.SQLite/System.Data.SQLite.NetStandard21.csproj" \
+        --configuration Release \
+        --nologo \
+        --verbosity quiet \
+        || die "Failed to build System.Data.SQLite.dll"
+
+    managed_path="${extracted_root}/bin/NetStandard21/ReleaseNetStandard21/bin/netstandard2.1/System.Data.SQLite.dll"
+    [ -s "$managed_path" ] || die "System.Data.SQLite.dll was not produced at $managed_path"
+    cp "$managed_path" "${output_dir}/System.Data.SQLite.dll"
+
     log "Build successful"
     log "Output: ${output_dir}/SQLite.Interop.dll"
+    log "Output: ${output_dir}/System.Data.SQLite.dll"
 }
 
 main "$@"

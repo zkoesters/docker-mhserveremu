@@ -5,7 +5,7 @@
   ],
   "packageRules": [
     {
-      "description": "Keep .NET base images on 8.0 channel",
+      "description": "Keep .NET base images on 10.0 channel",
       "matchDatasources": [
         "docker"
       ],
@@ -13,7 +13,7 @@
         "mcr.microsoft.com/dotnet/sdk",
         "mcr.microsoft.com/dotnet/runtime"
       ],
-      "allowedVersions": "/^8\\.0\\./"
+      "allowedVersions": "/^10\\.0\\./"
     },
     {
       "description": "Group .NET base image, comments, and README updates into one PR",
@@ -28,8 +28,8 @@
         "mcr.microsoft.com/dotnet/sdk",
         "mcr.microsoft.com/dotnet/runtime"
       ],
-      "groupName": ".NET 8 base image updates",
-      "groupSlug": "dotnet-8-base-images"
+      "groupName": ".NET 10 base image updates",
+      "groupSlug": "dotnet-10-base-images"
     }
   ],
   "customManagers": [
@@ -70,16 +70,16 @@
     },
     {
       "customType": "regex",
-      "description": "Update Debian .NET runtime version in README",
+      "description": "Update Ubuntu .NET runtime version in README",
       "managerFilePatterns": [
         "/^README\\.md$/"
       ],
       "matchStrings": [
-        "(\\|\\s*\\[zkoesters/mhserveremu:(?:[0-9]+\\.[0-9]+\\.[0-9]+|nightly)\\].*\\|\\s*debian:bookworm\\s*\\|\\s*)(?<currentValue>\\d+\\.\\d+\\.\\d+)(\\s*\\|)"
+        "(\\|\\s*\\[zkoesters/mhserveremu:(?:[0-9]+\\.[0-9]+\\.[0-9]+|nightly)\\].*\\|\\s*ubuntu:noble\\s*\\|\\s*)(?<currentValue>\\d+\\.\\d+\\.\\d+)(\\s*\\|)"
       ],
       "depNameTemplate": "mcr.microsoft.com/dotnet/runtime",
       "datasourceTemplate": "docker",
-      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+\\.\\d+)-bookworm-slim$",
+      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+\\.\\d+)-noble$",
       "versioningTemplate": "semver"
     },
     {
@@ -89,11 +89,11 @@
         "/^README\\.md$/"
       ],
       "matchStrings": [
-        "(\\|\\s*\\[zkoesters/mhserveremu:(?:[0-9]+\\.[0-9]+\\.[0-9]+-alpine|nightly-alpine)\\].*\\|\\s*alpine:3\\.23\\s*\\|\\s*)(?<currentValue>\\d+\\.\\d+\\.\\d+)(\\s*\\|)"
+        "(\\|\\s*\\[zkoesters/mhserveremu:(?:[0-9]+\\.[0-9]+\\.[0-9]+-alpine|nightly-alpine)\\].*\\|\\s*alpine:3\\.24\\s*\\|\\s*)(?<currentValue>\\d+\\.\\d+\\.\\d+)(\\s*\\|)"
       ],
       "depNameTemplate": "mcr.microsoft.com/dotnet/runtime",
       "datasourceTemplate": "docker",
-      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+\\.\\d+)-alpine3\\.23$",
+      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+\\.\\d+)-alpine3\\.24$",
       "versioningTemplate": "semver"
     }
   ]

@@ -76,41 +76,6 @@ internal CA to issue a local certificate automatically.
 
 ---
 
-## PostgreSQL integration
-
-The PostgreSQL integration overlay uses the mutable `integration-master` image
-and enables both account/player and leaderboard persistence. It starts a local
-PostgreSQL service and stores its data in the `mhserveremu-postgresql-data`
-named volume. It does not publish the database port.
-
-```bash
-docker compose \
-  -f deploy/docker/compose/docker-compose.yaml \
-  -f deploy/docker/compose/docker-compose.postgresql.yaml up -d
-```
-
-Use `docker compose ... down` to stop the stack while preserving the database.
-Use `docker compose ... down --volumes` only when the local database data can
-be destroyed. Confirm the final configuration, including that PostgreSQL has no
-published port, before starting the stack:
-
-```bash
-docker compose \
-  -f deploy/docker/compose/docker-compose.yaml \
-  -f deploy/docker/compose/docker-compose.postgresql.yaml config
-```
-
-The supplied overlay is not suitable for an external database: it creates the
-`postgresql` service and uses fixed, coordinated local defaults for both the
-database and its direct connection string. It does not provide file-backed
-secret support or custom credentials through `.env`. Use a separate, reviewed
-Compose override for external databases, file secrets, or custom credentials.
-
-Fresh PostgreSQL schemas seed five known test accounts with the password `123`;
-secure or replace those accounts before any public exposure.
-
----
-
 ## Caddy
 
 Provided files:

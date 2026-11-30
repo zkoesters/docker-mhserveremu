@@ -37,14 +37,11 @@ FileSplitOutput=false
 ;                   Can be an IP address (e.g. 192.168.1.2) or a URL (e.g. fes2.marvelheroes.com).
 ; ReceiveTimeoutMS: Number of milliseconds the server waits before closing the connection when trying to receive data from a client.
 ;                   Set to 0 to wait indefinitely.
-;    SendTimeoutMS: Number of milliseconds the server waits before closing the connection when trying to send data to a client.
-;                   Set to 0 to wait indefinitely.
 
 BindIP=%%FRONTEND_BIND_IP%%
 Port=%%FRONTEND_PORT%%
 PublicAddress=%%FRONTEND_PUBLIC_ADDRESS%%
 ReceiveTimeoutMS=60000
-SendTimeoutMS=6000
 
 [WebFrontend]
 ;                 Address: Address for the web frontend to listen on.
@@ -143,12 +140,14 @@ NumWorkerThreads=1
 ;         EnablePatchManager: Enables Prototype Patch Manager. Fixes mission bugs and prototype errors.
 ;     EnableLiveTuningEvents: Applies events based on the current date when loading Live Tuning data.
 ;      AutoRefreshLiveTuning: Automatically reloads Live Tuning data when the daily mission reset happens. Requires EnableLiveTuningEvents.
+;            LoadLocaleFiles: Enables loading of locale files from Data\Game\Loco.
 
 LoadAllPrototypes=%%GAMEDATA_LOAD_ALL_PROTOTYPES%%
 UseEquipmentSlotTableCache=%%GAMEDATA_USE_EQUIPMENT_SLOT_TABLE_CACHE%%
 EnablePatchManager=true
 EnableLiveTuningEvents=%%GAMEDATA_ENABLE_LIVE_TUNING_EVENTS%%
 AutoRefreshLiveTuning=%%GAMEDATA_AUTO_REFRESH_LIVE_TUNING%%
+LoadLocaleFiles=%%GAMEDATA_LOAD_LOCALE_FILES%%
 
 [GameOptions]
 ; NOTE: These options are sent from the server to the client and affect the UI in many cases.
@@ -225,7 +224,7 @@ AllowSameGroupTalents=%%CUSTOMGAMEOPTIONS_ALLOW_SAME_GROUP_TALENTS%%
 EnableCreditChestConversion=false
 CreditChestConversionMultiplier=2.0
 DisableInstancedLoot=%%CUSTOMGAMEOPTIONS_DISABLE_INSTANCED_LOOT%%
-LootSpawnGridCellRadius=20.0
+LootSpawnGridCellRadius=20
 TrashedItemExpirationTimeMultiplier=1.0
 DisableAccountBinding=%%CUSTOMGAMEOPTIONS_DISABLE_ACCOUNT_BINDING%%
 DisableCharacterBinding=%%CUSTOMGAMEOPTIONS_DISABLE_CHARACTER_BINDING%%
