@@ -3,6 +3,15 @@
   "extends": [
     "config:recommended"
   ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/__fixtures__/**"
+  ],
   "packageRules": [
     {
       "description": "Keep .NET base images on 10.0 channel",
@@ -30,9 +39,73 @@
       ],
       "groupName": ".NET 10 base image updates",
       "groupSlug": "dotnet-10-base-images"
+    },
+    {
+      "description": "Upstream MHServerEmu releases: one feat PR per release with a manual follow-up checklist",
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "Crypto137/MHServerEmu"
+      ],
+      "commitMessageTopic": "MHServerEmu",
+      "semanticCommits": "enabled",
+      "semanticCommitType": "feat",
+      "semanticCommitScope": null,
+      "labels": [
+        "upstream-release"
+      ],
+      "prBodyNotes": [
+        "**Manual follow-up before merging:**\n- [ ] Add a `CHANGELOG.md` entry under `[Unreleased]`.\n- [ ] Read the upstream release notes for config, database or dependency changes; update `config/image-defaults.ini` and the Dockerfiles if needed.\n- [ ] Add a README migration section if users must do anything to upgrade."
+      ]
+    },
+    {
+      "description": "This repo's own image tags in deploy examples are bumped with the upstream release (see the MHServerEmu custom manager), not after Docker Hub publishes them",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "zkoesters/mhserveremu",
+        "docker.io/zkoesters/mhserveremu"
+      ],
+      "enabled": false
     }
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track upstream MHServerEmu releases everywhere the supported version is pinned. Patterns are anchored so the CHANGELOG and README migration notes keep their historical versions.",
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile(\\.alpine)?$/",
+        "/^\\.github/workflows/(docker-image|test)\\.yml$/",
+        "/^Makefile$/",
+        "/^(README|AGENTS|CONTRIBUTING)\\.md$/",
+        "/^\\.opencode/context/project-intelligence/technical-domain\\.md$/",
+        "/^deploy/docker/compose/docker-compose\\.yaml$/",
+        "/^deploy/kubernetes/examples/common/mhserveremu/deployment\\.yaml$/",
+        "/^deploy/kubernetes/helm/values\\.yaml$/"
+      ],
+      "matchStrings": [
+        "MHSERVEREMU_REF=(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "\"ref\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "\"tag\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:-alpine)?\"",
+        "- version: '(?<currentValue>\\d+\\.\\d+\\.\\d+)'",
+        "LATEST_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "ALL_VERSIONS := (?<currentValue>\\d+\\.\\d+\\.\\d+) nightly",
+        "make (?:build|test) VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "`(?<currentValue>\\d+\\.\\d+\\.\\d+)`, `nightly`",
+        "`build-(?<currentValue>\\d+\\.\\d+\\.\\d+)`",
+        "Recommended version for the new users: `zkoesters/mhserveremu:(?<currentValue>\\d+\\.\\d+\\.\\d+)`",
+        "\\[zkoesters/mhserveremu:(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:-alpine)?\\]",
+        "tags\\?page=1&name=(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:-alpine)?\\)",
+        "\\| (?<currentValue>\\d+\\.\\d+\\.\\d+) \\|\\n",
+        "image: (?:docker\\.io/)?zkoesters/mhserveremu:(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "repository: docker\\.io/zkoesters/mhserveremu\\n\\s+tag: (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "Crypto137/MHServerEmu",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    },
     {
       "customType": "regex",
       "description": "Update Docker image versions in test helper scripts",
