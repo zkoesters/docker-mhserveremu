@@ -7,7 +7,9 @@
 
 set -Eeo pipefail
 
-SHARE_DIRECTORY="/usr/share/mhserveremu"
+# MHSERVEREMU_SHARE_DIRECTORY is internal: it lets test/unit/run.sh run this
+# script outside the image.
+SHARE_DIRECTORY="${MHSERVEREMU_SHARE_DIRECTORY:-/usr/share/mhserveremu}"
 CONFIG_DIRECTORY="${MHSERVEREMU_CONFIG_DIRECTORY:-/run/mhserveremu/config}"
 RUNTIME_DIRECTORY="${MHSERVEREMU_RUNTIME_DIRECTORY:-/data/runtime}"
 CONFIG_OUTPUT_PATH="${CONFIG_DIRECTORY}/Config.ini"
@@ -24,22 +26,29 @@ die() {
 
 install -d -m 0700 "$CONFIG_DIRECTORY" "$RUNTIME_DIRECTORY"
 
-work_dir="$(mktemp -d)"
-trap 'rm -rf "$work_dir"' EXIT
-
 # ── Resolve the user override file ─────────────────────────────────────────
 
 layers=("${SHARE_DIRECTORY}/Config.image-defaults.ini")
 
 if [ -e "$USER_OVERRIDE_PATH" ]; then
+    # A host file that doesn't exist is mounted as a directory; say so rather
+    # than silently skipping the user's settings.
+    [ -f "$USER_OVERRIDE_PATH" ] || die "$USER_OVERRIDE_PATH is not a regular file"
     layers+=("$USER_OVERRIDE_PATH")
-elif [ -s "$RUNTIME_OVERRIDE_PATH" ]; then
-    # Older images let users edit ConfigOverride.ini in the config directory.
-    # Copy it aside: it is truncated below.
-    printf 'Warning: %s is deprecated; move it to %s\n' \
+elif [ -n "${MHSERVEREMU_CONFIG_OVERRIDE_FILE:-}" ]; then
+    die "MHSERVEREMU_CONFIG_OVERRIDE_FILE is set, but $USER_OVERRIDE_PATH does not exist"
+fi
+
+# Older images let users edit ConfigOverride.ini in the config directory. The
+# server applies that file after Config.ini, so a non-empty one is never
+# modified here: it is the user's file. It is merged (when no override file
+# exists in the new location) and the user is told to move it.
+if [ -s "$RUNTIME_OVERRIDE_PATH" ]; then
+    if [ "${#layers[@]}" -eq 1 ]; then
+        layers+=("$RUNTIME_OVERRIDE_PATH")
+    fi
+    printf 'Warning: %s is deprecated and overrides environment variables; move it to %s\n' \
         "$RUNTIME_OVERRIDE_PATH" "$USER_OVERRIDE_PATH" >&2
-    cp "$RUNTIME_OVERRIDE_PATH" "$work_dir/legacy-override.ini"
-    layers+=("$work_dir/legacy-override.ini")
 fi
 
 # ── Generate Config.ini ────────────────────────────────────────────────────
@@ -47,17 +56,10 @@ fi
 mhserveremu-config "$CONFIG_OUTPUT_PATH" "${SHARE_DIRECTORY}/Config.upstream.ini" "${layers[@]}"
 chmod 0600 "$CONFIG_OUTPUT_PATH"
 
-# Upstream applies ConfigOverride.ini after Config.ini; keep it empty so it can
-# never take precedence over environment variables. Everything is already
-# merged into Config.ini above.
-if [ -e "$RUNTIME_OVERRIDE_PATH" ] && [ ! -w "$RUNTIME_OVERRIDE_PATH" ]; then
-    # e.g. a read-only bind mount from an older setup; its values are already
-    # merged, but the server will also re-apply them after Config.ini.
-    printf 'Warning: %s is read-only; its values will take precedence over environment variables\n' \
-        "$RUNTIME_OVERRIDE_PATH" >&2
-else
-    : > "$RUNTIME_OVERRIDE_PATH"
-    chmod 0600 "$RUNTIME_OVERRIDE_PATH" || die "ConfigOverride.ini must allow owner-only permissions"
+# Upstream reads ConfigOverride.ini after Config.ini and creates it if
+# missing; create it empty here so it adds nothing on top of Config.ini.
+if [ ! -e "$RUNTIME_OVERRIDE_PATH" ]; then
+    install -m 0600 /dev/null "$RUNTIME_OVERRIDE_PATH"
 fi
 
 exec "$@"

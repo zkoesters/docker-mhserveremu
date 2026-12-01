@@ -30,117 +30,132 @@ shift 2
 
 [ -r "$base" ] || die "cannot read base config: $base"
 for layer_file in "$@"; do
-    [ -r "$layer_file" ] || die "cannot read config layer: $layer_file"
+    [ -f "$layer_file" ] && [ -r "$layer_file" ] || die "cannot read config layer: $layer_file"
 done
 
 # ── Deprecated alias table ─────────────────────────────────────────────────
 # Format: ALIAS|Section|Key — one row per target; an alias may have several.
+# Rows apply in order, so the oldest names come first and the section-prefixed
+# names after them win, as they did before.
 # This table is frozen: new settings use MHSE__<Section>__<Key> directly.
 
 ALIASES="
+AUTH_ADDRESS|WebFrontend|Address
+AUTH_PORT|WebFrontend|Port
+WEBFRONTEND_ENABLE_LOGING_RATE_LIMIT|WebFrontend|EnableLoginRateLimit
+USE_JSON_DB_MANAGER|PlayerManager|UseJsonDBManager
+NEWS_URL|PlayerManager|NewsUrl
+MAX_BACKUP_NUMBER|SQLiteDBManager|MaxBackupNumber
+MAX_BACKUP_NUMBER|JsonDBManager|MaxBackupNumber
+BACKUP_INTERVAL_MINUTES|SQLiteDBManager|BackupIntervalMinutes
+BACKUP_INTERVAL_MINUTES|JsonDBManager|BackupIntervalMinutes
+LOAD_ALL_PROTOTYPES|GameData|LoadAllPrototypes
+USE_EQUIPMENT_SLOT_TABLE_CACHE|GameData|UseEquipmentSlotTableCache
+AUTO_UNLOCK_AVATARS|CustomGameOptions|AutoUnlockAvatars
+AUTO_UNLOCK_TEAMUPS|CustomGameOptions|AutoUnlockTeamUps
+ALLOW_SAME_GROUP_TALENTS|CustomGameOptions|AllowSameGroupTalents
+DISABLE_INSTANCED_LOOT|CustomGameOptions|DisableInstancedLoot
+DISABLE_ACCOUNT_BINDING|CustomGameOptions|DisableAccountBinding
+DISABLE_CHARACTER_BINDING|CustomGameOptions|DisableCharacterBinding
+USE_PRESTIGE_LOOT_TABLE|CustomGameOptions|UsePrestigeLootTable
+GAZILLIONITE_BALANCE_FOR_NEW_ACCOUNTS|MTXStore|GazillioniteBalanceForNewAccounts
+ES_TO_GAZILLIONITE_CONVERSION_RATIO|MTXStore|ESToGazillioniteConversionRatio
+STORE_HOME_PAGE_URL|MTXStore|HomePageUrl
+STORE_HOME_BANNER_PAGE_URL|MTXStore|HomeBannerPageUrl
+STORE_HEROES_BANNER_PAGE_URL|MTXStore|HeroesBannerPageUrl
+STORE_COSTUMES_BANNER_PAGE_URL|MTXStore|CostumesBannerPageUrl
+STORE_BOOSTS_BANNER_PAGE_URL|MTXStore|BoostsBannerPageUrl
+STORE_CHESTS_BANNER_PAGE_URL|MTXStore|ChestsBannerPageUrl
+STORE_SPECIALS_BANNER_PAGE_URL|MTXStore|SpecialsBannerPageUrl
+STORE_REAL_MONEY_URL|MTXStore|RealMoneyUrl
 FRONTEND_BIND_IP|Frontend|BindIP
 FRONTEND_PORT|Frontend|Port
 FRONTEND_PUBLIC_ADDRESS|Frontend|PublicAddress
 WEBFRONTEND_ADDRESS|WebFrontend|Address
-AUTH_ADDRESS|WebFrontend|Address
 WEBFRONTEND_PORT|WebFrontend|Port
-AUTH_PORT|WebFrontend|Port
 WEBFRONTEND_ENABLE_LOGIN_RATE_LIMIT|WebFrontend|EnableLoginRateLimit
-WEBFRONTEND_ENABLE_LOGING_RATE_LIMIT|WebFrontend|EnableLoginRateLimit
 PLAYERMANAGER_USE_JSON_DB_MANAGER|PlayerManager|UseJsonDBManager
-USE_JSON_DB_MANAGER|PlayerManager|UseJsonDBManager
 PLAYERMANAGER_NEWS_URL|PlayerManager|NewsUrl
-NEWS_URL|PlayerManager|NewsUrl
 DBMANAGER_MAX_BACKUP_NUMBER|SQLiteDBManager|MaxBackupNumber
 DBMANAGER_MAX_BACKUP_NUMBER|JsonDBManager|MaxBackupNumber
-MAX_BACKUP_NUMBER|SQLiteDBManager|MaxBackupNumber
-MAX_BACKUP_NUMBER|JsonDBManager|MaxBackupNumber
 DBMANAGER_BACKUP_INTERVAL_MINUTES|SQLiteDBManager|BackupIntervalMinutes
 DBMANAGER_BACKUP_INTERVAL_MINUTES|JsonDBManager|BackupIntervalMinutes
-BACKUP_INTERVAL_MINUTES|SQLiteDBManager|BackupIntervalMinutes
-BACKUP_INTERVAL_MINUTES|JsonDBManager|BackupIntervalMinutes
 GAMEDATA_LOAD_ALL_PROTOTYPES|GameData|LoadAllPrototypes
-LOAD_ALL_PROTOTYPES|GameData|LoadAllPrototypes
 GAMEDATA_USE_EQUIPMENT_SLOT_TABLE_CACHE|GameData|UseEquipmentSlotTableCache
-USE_EQUIPMENT_SLOT_TABLE_CACHE|GameData|UseEquipmentSlotTableCache
 GAMEDATA_ENABLE_LIVE_TUNING_EVENTS|GameData|EnableLiveTuningEvents
 GAMEDATA_AUTO_REFRESH_LIVE_TUNING|GameData|AutoRefreshLiveTuning
 GAMEDATA_LOAD_LOCALE_FILES|GameData|LoadLocaleFiles
 CUSTOMGAMEOPTIONS_AUTO_UNLOCK_AVATARS|CustomGameOptions|AutoUnlockAvatars
-AUTO_UNLOCK_AVATARS|CustomGameOptions|AutoUnlockAvatars
 CUSTOMGAMEOPTIONS_AUTO_UNLOCK_TEAMUPS|CustomGameOptions|AutoUnlockTeamUps
-AUTO_UNLOCK_TEAMUPS|CustomGameOptions|AutoUnlockTeamUps
 CUSTOMGAMEOPTIONS_ALLOW_SAME_GROUP_TALENTS|CustomGameOptions|AllowSameGroupTalents
-ALLOW_SAME_GROUP_TALENTS|CustomGameOptions|AllowSameGroupTalents
 CUSTOMGAMEOPTIONS_DISABLE_INSTANCED_LOOT|CustomGameOptions|DisableInstancedLoot
-DISABLE_INSTANCED_LOOT|CustomGameOptions|DisableInstancedLoot
 CUSTOMGAMEOPTIONS_DISABLE_ACCOUNT_BINDING|CustomGameOptions|DisableAccountBinding
-DISABLE_ACCOUNT_BINDING|CustomGameOptions|DisableAccountBinding
 CUSTOMGAMEOPTIONS_DISABLE_CHARACTER_BINDING|CustomGameOptions|DisableCharacterBinding
-DISABLE_CHARACTER_BINDING|CustomGameOptions|DisableCharacterBinding
 CUSTOMGAMEOPTIONS_USE_PRESTIGE_LOOT_TABLE|CustomGameOptions|UsePrestigeLootTable
-USE_PRESTIGE_LOOT_TABLE|CustomGameOptions|UsePrestigeLootTable
 CUSTOMGAMEOPTIONS_APPLY_HIDDEN_PVP_DAMAGE_MODIFIERS|CustomGameOptions|ApplyHiddenPvPDamageModifiers
 MTXSTORE_GAZILLIONITE_BALANCE_FOR_NEW_ACCOUNTS|MTXStore|GazillioniteBalanceForNewAccounts
-GAZILLIONITE_BALANCE_FOR_NEW_ACCOUNTS|MTXStore|GazillioniteBalanceForNewAccounts
 MTXSTORE_ES_TO_GAZILLIONITE_CONVERSION_RATIO|MTXStore|ESToGazillioniteConversionRatio
-ES_TO_GAZILLIONITE_CONVERSION_RATIO|MTXStore|ESToGazillioniteConversionRatio
 MTXSTORE_ES_TO_GAZILLIONITE_CONVERSION_STEP|MTXStore|ESToGazillioniteConversionStep
 MTXSTORE_GIFTING_OMEGA_LEVEL_REQUIRED|MTXStore|GiftingOmegaLevelRequired
 MTXSTORE_GIFTING_INFINITY_LEVEL_REQUIRED|MTXStore|GiftingInfinityLevelRequired
 MTXSTORE_HOME_PAGE_URL|MTXStore|HomePageUrl
-STORE_HOME_PAGE_URL|MTXStore|HomePageUrl
 MTXSTORE_HOME_BANNER_PAGE_URL|MTXStore|HomeBannerPageUrl
-STORE_HOME_BANNER_PAGE_URL|MTXStore|HomeBannerPageUrl
 MTXSTORE_HEROES_BANNER_PAGE_URL|MTXStore|HeroesBannerPageUrl
-STORE_HEROES_BANNER_PAGE_URL|MTXStore|HeroesBannerPageUrl
 MTXSTORE_COSTUMES_BANNER_PAGE_URL|MTXStore|CostumesBannerPageUrl
-STORE_COSTUMES_BANNER_PAGE_URL|MTXStore|CostumesBannerPageUrl
 MTXSTORE_BOOSTS_BANNER_PAGE_URL|MTXStore|BoostsBannerPageUrl
-STORE_BOOSTS_BANNER_PAGE_URL|MTXStore|BoostsBannerPageUrl
 MTXSTORE_CHESTS_BANNER_PAGE_URL|MTXStore|ChestsBannerPageUrl
-STORE_CHESTS_BANNER_PAGE_URL|MTXStore|ChestsBannerPageUrl
 MTXSTORE_SPECIALS_BANNER_PAGE_URL|MTXStore|SpecialsBannerPageUrl
-STORE_SPECIALS_BANNER_PAGE_URL|MTXStore|SpecialsBannerPageUrl
 MTXSTORE_REAL_MONEY_URL|MTXStore|RealMoneyUrl
-STORE_REAL_MONEY_URL|MTXStore|RealMoneyUrl
 MTXSTORE_REWRITE_ORIGINAL_BUNDLE_URLS|MTXStore|RewriteOriginalBundleUrls
 MTXSTORE_BUNDLE_INFO_URL|MTXStore|BundleInfoUrl
 MTXSTORE_BUNDLE_IMAGE_URL|MTXStore|BundleImageUrl
 "
 
 # ── INI parsing ────────────────────────────────────────────────────────────
-# Both parsers emit one tab-separated line per Key=Value: trimmed, CR
-# stripped, comments (; or #) and blank lines skipped, split on the first '='.
+# Both parsers emit one record per Key=Value: trimmed, BOM and CR stripped,
+# comments (; or #) and blank lines skipped, split on the first '='. A line
+# that starts with '[' but is not a clean [Section] header calls bad().
 
 # shellcheck disable=SC2016  # awk program text; $0 is awk's, not the shell's
 INI_PARSE_AWK='
 function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
 {
+    if (FNR == 1) sub(/^\357\273\277/, "")
     sub(/\r$/, "")
     line = trim($0)
     if (line == "" || line ~ /^[;#]/) next
-    if (line ~ /^\[.*\]$/) { section = trim(substr(line, 2, length(line) - 2)); next }
+    if (line ~ /^\[/) {
+        name = substr(line, 2, length(line) - 2)
+        if (line ~ /\]$/ && index(name, "]") == 0) section = trim(name)
+        else bad(line)
+        next
+    }
     eq = index(line, "=")
     if (eq == 0) next
     emit(section, trim(substr(line, 1, eq - 1)), trim(substr(line, eq + 1)))
 }'
 
-# Emits: lowercased-section TAB lowercased-key TAB type TAB Section TAB Key
+# Fields are separated by \037 (unit separator), not tab: tab is IFS
+# whitespace, so `read` would collapse an empty section field.
+FS_CHAR=$'\037'
+
+# Emits: lowercased-section FS lowercased-key FS type FS Section FS Key
 parse_base() {
     awk "$INI_PARSE_AWK"'
+    function bad(line) { }
     function emit(s, k, v,    type) {
         if (tolower(v) == "true" || tolower(v) == "false") type = "bool"
         else if (v ~ /^-?[0-9]+(\.[0-9]+)?$/) type = "number"
         else type = "string"
-        printf "%s\t%s\t%s\t%s\t%s\n", tolower(s), tolower(k), type, s, k
+        printf "%s\037%s\037%s\037%s\037%s\n", tolower(s), tolower(k), type, s, k
     }' "$1"
 }
 
-# Emits: Section TAB Key TAB Value
+# Emits: K FS Section FS Key FS Value, or E FS line for a malformed header.
 parse_layer() {
     awk "$INI_PARSE_AWK"'
-    function emit(s, k, v) { printf "%s\t%s\t%s\n", s, k, v }' "$1"
+    function bad(line) { printf "E\037%s\n", line }
+    function emit(s, k, v) { printf "K\037%s\037%s\037%s\n", s, k, v }' "$1"
 }
 
 # ── Settings model ─────────────────────────────────────────────────────────
@@ -158,7 +173,7 @@ warn() {
     printf 'Warning: %s\n' "$1" >&2
 }
 
-while IFS=$'\t' read -r lsec lkey type sec key; do
+while IFS="$FS_CHAR" read -r lsec lkey type sec key; do
     KEY_TYPE["$lsec.$lkey"]="$type"
     KEY_SECTION["$lsec.$lkey"]="$sec"
     KEY_NAME["$lsec.$lkey"]="$key"
@@ -200,7 +215,11 @@ set_value() {
 # ── Layer 1..n: INI files ──────────────────────────────────────────────────
 
 for layer_file in "$@"; do
-    while IFS=$'\t' read -r sec key value; do
+    while IFS="$FS_CHAR" read -r kind sec key value; do
+        if [ "$kind" = "E" ]; then
+            error "$layer_file: malformed section header: $sec"
+            continue
+        fi
         if ! id="$(setting_id "$sec" "$key")"; then
             warn "$layer_file: [$sec] $key does not match any setting in Config.ini; ignoring"
             continue

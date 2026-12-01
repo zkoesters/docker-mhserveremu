@@ -44,16 +44,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Breaking:** `[Frontend] BindIP` now defaults to upstream's `0.0.0.0`
   instead of `127.0.0.1`. Setting `FRONTEND_BIND_IP=0.0.0.0` is no longer needed.
 - **Breaking:** environment variables now take precedence over the override
-  file. The server's runtime `ConfigOverride.ini` is emptied at startup, and
-  its contents are merged into `Config.ini` instead.
+  file, which is merged into `Config.ini`.
 
 ### Deprecated
 
 - All previous configuration variable names (`FRONTEND_PORT`,
   `WEBFRONTEND_ADDRESS`, `AUTH_ADDRESS`, `CUSTOMGAMEOPTIONS_*`, …). They still
   work but log a warning naming the `MHSE__` replacement.
-- A non-empty `ConfigOverride.ini` in the runtime config directory. It is still
-  read, with a warning, when `/data/ConfigOverride.ini` doesn't exist.
+- A non-empty `ConfigOverride.ini` in the runtime config directory. It is left
+  untouched and logs a warning; the server still applies it last, so it beats
+  environment variables until it is moved to `/data/ConfigOverride.ini`.
 
 ### Removed
 

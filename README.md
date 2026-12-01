@@ -118,7 +118,10 @@ AutoUnlockAvatars=false
 ```
 
 Keys the server doesn't recognise only produce a warning, so one file can be
-shared across image versions. A wrong value type is an error.
+shared across image versions. A wrong value type or a malformed section header
+is an error. If `MHSERVEREMU_CONFIG_OVERRIDE_FILE` is set, the file must exist.
+If you bind-mount the file, create it on the host first; otherwise Docker
+mounts an empty directory in its place, and the container exits with an error.
 
 The generated file is at `/run/mhserveremu/config/Config.ini` if you need to see
 the settings the server actually uses.
@@ -165,8 +168,10 @@ The full list is the `ALIASES` table in
 3. Environment variables now override the override file. Earlier images
    applied `ConfigOverride.ini` last.
 4. Put your override file at `/data/ConfigOverride.ini`. A non-empty
-   `ConfigOverride.ini` in the old runtime config directory is still read, with
-   a warning, as long as `/data/ConfigOverride.ini` doesn't exist.
+   `ConfigOverride.ini` in the old runtime config directory
+   (`/run/mhserveremu/config/`) is left untouched and logs a warning. The server
+   still applies it last, so its values beat environment variables until you
+   move it.
 5. Values are now validated for every setting. A typo in an `MHSE__` name, or a
    wrong value type anywhere, stops the container at startup instead of being
    silently ignored.

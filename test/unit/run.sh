@@ -8,7 +8,8 @@
 set -uo pipefail
 
 UNIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRIPT="$UNIT_DIR/../../mhserveremu-config"
+REPO_ROOT="$(cd "$UNIT_DIR/../.." && pwd)"
+SCRIPT="$REPO_ROOT/mhserveremu-config"
 BASE="$UNIT_DIR/fixtures/base.ini"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -251,6 +252,102 @@ test_alias_beats_layer() {
     run_gen FRONTEND_PORT=5000 -- "$(layer a.ini '[Frontend]\nPort=6000\n')"
     assert_exit 0
     assert_line Frontend 'Port=5000'
+}
+
+test_alias_primary_beats_legacy() {
+    run_gen 'WEBFRONTEND_ADDRESS=*' AUTH_ADDRESS=legacy
+    assert_exit 0
+    assert_line WebFrontend 'Address=*'
+    run_gen DBMANAGER_MAX_BACKUP_NUMBER=9 MAX_BACKUP_NUMBER=3
+    assert_exit 0
+    assert_line SQLiteDBManager 'MaxBackupNumber=9'
+    assert_line JsonDBManager 'MaxBackupNumber=9'
+}
+
+# ── Layer file robustness ──────────────────────────────────────────────────
+
+test_layer_bom_stripped() {
+    run_gen -- "$(layer a.ini '\xef\xbb\xbf[Frontend]\r\nPort=6000\r\n')"
+    assert_exit 0
+    assert_line Frontend 'Port=6000'
+}
+
+test_layer_malformed_section_header_fatal() {
+    run_gen -- "$(layer a.ini '[WebFrontend]\nAddress=*\n[Frontend] ; game\nPort=6001\n')"
+    assert_exit 1
+    assert_stderr_contains 'malformed section header: [Frontend] ; game'
+}
+
+test_layer_key_before_section_warns_accurately() {
+    run_gen -- "$(layer a.ini 'Port=6000\n')"
+    assert_exit 0
+    assert_stderr_contains '[] Port does not match any setting'
+    assert_identical_to_base
+}
+
+test_layer_directory_fatal() {
+    mkdir -p "$TMP/dir.ini"
+    run_gen -- "$TMP/dir.ini"
+    assert_exit 1
+    assert_stderr_contains 'cannot read config layer'
+}
+
+# ── Entrypoint ─────────────────────────────────────────────────────────────
+
+# run_entrypoint [VAR=value ...] — run docker-entrypoint.sh against a fake
+# share directory under $TMP; CMD is `true`. Sets STATUS and ERR.
+run_entrypoint() {
+    local share="$TMP/share"
+    mkdir -p "$share" "$TMP/data"
+    cp "$BASE" "$share/Config.upstream.ini"
+    printf '[Frontend]\nPublicAddress=image.default\n' > "$share/Config.image-defaults.ini"
+    rm -f "$ERR"
+    STATUS=0
+    env -i PATH="$REPO_ROOT:$PATH" \
+        MHSERVEREMU_SHARE_DIRECTORY="$share" \
+        MHSERVEREMU_CONFIG_DIRECTORY="$TMP/config" \
+        MHSERVEREMU_RUNTIME_DIRECTORY="$TMP/runtime" \
+        "$@" bash "$REPO_ROOT/docker-entrypoint.sh" true 2>"$ERR" || STATUS=$?
+    OUT="$TMP/config/Config.ini"
+}
+
+test_entrypoint_creates_empty_runtime_override() {
+    run_entrypoint  # default /data/ConfigOverride.ini: absent on test hosts
+    assert_exit 0
+    assert_line Frontend 'PublicAddress=image.default'
+    [ -f "$TMP/config/ConfigOverride.ini" ] && [ ! -s "$TMP/config/ConfigOverride.ini" ] \
+        || fail "expected an empty runtime ConfigOverride.ini"
+}
+
+test_entrypoint_user_override_applied() {
+    printf '[Frontend]\nPort=6000\n' > "$TMP/user.ini"
+    run_entrypoint MHSERVEREMU_CONFIG_OVERRIDE_FILE="$TMP/user.ini"
+    assert_exit 0
+    assert_line Frontend 'Port=6000'
+}
+
+test_entrypoint_legacy_override_preserved() {
+    mkdir -p "$TMP/config"
+    printf '[Frontend]\nPort=6000\n' > "$TMP/config/ConfigOverride.ini"
+    run_entrypoint  # default /data/ConfigOverride.ini: absent on test hosts
+    assert_exit 0
+    assert_line Frontend 'Port=6000'
+    assert_stderr_contains 'is deprecated'
+    grep -qx 'Port=6000' "$TMP/config/ConfigOverride.ini" \
+        || fail "legacy ConfigOverride.ini was modified"
+}
+
+test_entrypoint_override_directory_fatal() {
+    mkdir -p "$TMP/data/ConfigOverride.ini"
+    run_entrypoint MHSERVEREMU_CONFIG_OVERRIDE_FILE="$TMP/data/ConfigOverride.ini"
+    assert_exit 1
+    assert_stderr_contains 'is not a regular file'
+}
+
+test_entrypoint_explicit_override_missing_fatal() {
+    run_entrypoint MHSERVEREMU_CONFIG_OVERRIDE_FILE="$TMP/data/typo.ini"
+    assert_exit 1
+    assert_stderr_contains 'does not exist'
 }
 
 # ── Runner ─────────────────────────────────────────────────────────────────
