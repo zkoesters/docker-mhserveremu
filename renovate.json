@@ -8,8 +8,6 @@
     "**/bower_components/**",
     "**/vendor/**",
     "**/__tests__/**",
-    "**/test/**",
-    "**/tests/**",
     "**/__fixtures__/**"
   ],
   "packageRules": [
@@ -39,6 +37,20 @@
       ],
       "groupName": ".NET 10 base image updates",
       "groupSlug": "dotnet-10-base-images"
+    },
+    {
+      "description": "The unit-test containers stand in for the runtime images' awk (mawk on noble, busybox on alpine3.24), so their distro versions must match the runtime base. Bump them by hand together with the DOTNET_RUNTIME_TAG distro suffix.",
+      "matchFileNames": [
+        "test/unit/run-in-containers.sh"
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "docker.io/library/ubuntu",
+        "docker.io/library/alpine"
+      ],
+      "enabled": false
     },
     {
       "description": "Upstream MHServerEmu releases: one feat PR per release with a manual follow-up checklist",
