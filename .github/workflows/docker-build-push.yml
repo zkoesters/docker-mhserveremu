@@ -3,7 +3,7 @@ on:
   workflow_call:
     inputs:
       matrix:
-        description: "JSON matrix of repository/ref/commit/version_dir/tag/dockerfile entries"
+        description: "JSON matrix of repository/ref/commit/tag/dockerfile entries"
         required: true
         type: string
     secrets:
@@ -68,7 +68,6 @@ jobs:
             MHSERVEREMU_REPOSITORY=${{ matrix.repository }}
             MHSERVEREMU_REF=${{ matrix.ref }}
             MHSERVEREMU_COMMIT=${{ matrix.commit }}
-            MHSERVEREMU_VERSION=${{ matrix.version_dir }}
           platforms: linux/amd64,linux/arm64
           cache-from: type=gha,scope=mhserveremu-${{ matrix.tag }}-${{ matrix.dockerfile }}
           cache-to: type=gha,mode=max,scope=mhserveremu-${{ matrix.tag }}-${{ matrix.dockerfile }}

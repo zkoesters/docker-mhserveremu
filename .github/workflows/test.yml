@@ -7,7 +7,8 @@ on:
       - "Dockerfile.alpine"
       - "docker-entrypoint.sh"
       - "start-server"
-      - "**/Config.ini.template"
+      - "config/**"
+      - "mhserveremu-config"
       - "Makefile"
       - "**/*.sh"
       - "README.md"
@@ -37,7 +38,7 @@ jobs:
         with:
           scandir: .
           ignore_names: mhserveremu-config.sh
-          additional_files: docker-entrypoint.sh start-server
+          additional_files: docker-entrypoint.sh mhserveremu-config start-server
       - name: Hadolint — Dockerfile
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
@@ -48,6 +49,8 @@ jobs:
         with:
           dockerfile: Dockerfile.alpine
           failure-threshold: error
+      - name: Config generator unit tests (mawk, busybox awk)
+        run: make unit-test-containers
       - name: EditorConfig check
         uses: editorconfig-checker/action-editorconfig-checker@51f63319f592f97930c73d9c46184d20bd206393 # v3.0.0
 
