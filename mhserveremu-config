@@ -113,8 +113,9 @@ MTXSTORE_BUNDLE_IMAGE_URL|MTXStore|BundleImageUrl
 
 # ── INI parsing ────────────────────────────────────────────────────────────
 # Both parsers emit one record per Key=Value: trimmed, BOM and CR stripped,
-# comments (; or #) and blank lines skipped, split on the first '='. A line
-# that starts with '[' but is not a clean [Section] header calls bad().
+# comments (; or #) and blank lines skipped, split on the first '='. Any
+# other line (a malformed [Section] header, or text without '=') calls bad();
+# upstream's parser rejects those lines too.
 
 # shellcheck disable=SC2016  # awk program text; $0 is awk's, not the shell's
 INI_PARSE_AWK='
@@ -131,7 +132,7 @@ function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
         next
     }
     eq = index(line, "=")
-    if (eq == 0) next
+    if (eq == 0) { bad(line); next }
     emit(section, trim(substr(line, 1, eq - 1)), trim(substr(line, eq + 1)))
 }'
 
@@ -151,7 +152,7 @@ parse_base() {
     }' "$1"
 }
 
-# Emits: K FS Section FS Key FS Value, or E FS line for a malformed header.
+# Emits: K FS Section FS Key FS Value, or E FS line for a malformed line.
 parse_layer() {
     awk "$INI_PARSE_AWK"'
     function bad(line) { printf "E\037%s\n", line }
@@ -217,7 +218,11 @@ set_value() {
 for layer_file in "$@"; do
     while IFS="$FS_CHAR" read -r kind sec key value; do
         if [ "$kind" = "E" ]; then
-            error "$layer_file: malformed section header: $sec"
+            if [[ "$sec" == \[* ]]; then
+                error "$layer_file: malformed section header: $sec"
+            else
+                error "$layer_file: not a [Section] header or Key=Value line: $sec"
+            fi
             continue
         fi
         if ! id="$(setting_id "$sec" "$key")"; then
@@ -270,7 +275,9 @@ fi
 
 # ── Write output ───────────────────────────────────────────────────────────
 
-work_dir="$(mktemp -d)"
+# Work next to the output, not in $TMPDIR: /tmp may be read-only (e.g. a
+# read-only root filesystem), and it keeps the final mv on one filesystem.
+work_dir="$(mktemp -d "${output}.XXXXXX")"
 trap 'rm -rf "$work_dir"' EXIT
 
 assignments="$work_dir/assignments"

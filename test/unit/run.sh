@@ -292,6 +292,18 @@ test_layer_directory_fatal() {
     assert_stderr_contains 'cannot read config layer'
 }
 
+test_layer_line_without_equals_fatal() {
+    run_gen -- "$(layer a.ini '[Frontend]\nPort 6000\n')"
+    assert_exit 1
+    assert_stderr_contains 'not a [Section] header or Key=Value line: Port 6000'
+}
+
+test_works_without_writable_tmpdir() {
+    run_gen TMPDIR=/nonexistent MHSE__Frontend__Port=5000
+    assert_exit 0
+    assert_line Frontend 'Port=5000'
+}
+
 # ── Entrypoint ─────────────────────────────────────────────────────────────
 
 # run_entrypoint [VAR=value ...] — run docker-entrypoint.sh against a fake
