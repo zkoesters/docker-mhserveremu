@@ -17,8 +17,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Settings upstream adds later work without image changes.
 - User override file read from `/data/ConfigOverride.ini`, or from the path in
   `MHSERVEREMU_CONFIG_OVERRIDE_FILE`.
-- Startup validation for every setting: unknown `MHSE__` names and values that
-  don't match the type of upstream's default stop the container with an error.
+- Startup validation for every setting: unknown `MHSE__` names, values that
+  don't match the type of upstream's default, and override file lines that
+  aren't a `[Section]` header or `Key=Value` stop the container with an error.
+- `Config.ini` is generated without writing to `/tmp`, so the image works with
+  a read-only root filesystem as long as `/run/mhserveremu` and `/data` are
+  writable.
 - Unit tests for `Config.ini` generation (`make unit-test`,
   `make unit-test-containers`), run in CI under mawk and busybox awk.
 

@@ -101,6 +101,9 @@ wrong:
 - A value's type is taken from upstream's default. Settings that default to
   `true`/`false` accept only `true` or `false` (in any case). Settings with
   numeric defaults accept only numbers. Everything else is taken as text.
+- Values are used exactly as written, with two exceptions. The server trims
+  spaces at the start and end of a value. A `;` or `#` after a value is not
+  read as a comment: `Port=4306 ; game` is the value `4306 ; game`.
 
 ### Override file
 
@@ -118,8 +121,8 @@ AutoUnlockAvatars=false
 ```
 
 Keys the server doesn't recognise only produce a warning, so one file can be
-shared across image versions. A wrong value type or a malformed section header
-is an error. If `MHSERVEREMU_CONFIG_OVERRIDE_FILE` is set, the file must exist.
+shared across image versions. A wrong value type, a malformed section header, or
+a line that is neither a `[Section]` header nor `Key=Value` is an error. If `MHSERVEREMU_CONFIG_OVERRIDE_FILE` is set, the file must exist.
 If you bind-mount the file, create it on the host first; otherwise Docker
 mounts an empty directory in its place, and the container exits with an error.
 
