@@ -11,6 +11,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - MHServerEmu 1.0.3 Docker image (Ubuntu and Alpine).
 - `LoadLocaleFiles` config option (`[GameData]`), controllable via
   `GAMEDATA_LOAD_LOCALE_FILES`.
+- Every upstream setting can now be set with `MHSE__<Section>__<Key>`
+  environment variables (for example `MHSE__Frontend__PublicAddress`). Section
+  and key names come from upstream's `Config.ini` and are not case-sensitive.
+  Settings upstream adds later work without image changes.
+- User override file read from `/data/ConfigOverride.ini`, or from the path in
+  `MHSERVEREMU_CONFIG_OVERRIDE_FILE`.
+- Startup validation for every setting: unknown `MHSE__` names and values that
+  don't match the type of upstream's default stop the container with an error.
+- Unit tests for `Config.ini` generation (`make unit-test`,
+  `make unit-test-containers`), run in CI under mawk and busybox awk.
 
 ### Changed
 
@@ -27,7 +37,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   hard-coded `bin/x64/Release/net8.0` path.
 - `nightly` config template synced with upstream `dev` (removed
   `SendTimeoutMS`, added `LoadLocaleFiles`).
-- Example Compose, Kubernetes, and Helm manifests now use `1.0.3`.
+- Example Compose, Kubernetes, and Helm manifests now use `1.0.3` and the
+  `MHSE__` variable names.
+- **Breaking:** `Config.ini` is now generated from upstream's own `Config.ini`
+  plus `config/image-defaults.ini`, instead of version-specific templates.
+- **Breaking:** `[Frontend] BindIP` now defaults to upstream's `0.0.0.0`
+  instead of `127.0.0.1`. Setting `FRONTEND_BIND_IP=0.0.0.0` is no longer needed.
+- **Breaking:** environment variables now take precedence over the override
+  file. The server's runtime `ConfigOverride.ini` is emptied at startup, and
+  its contents are merged into `Config.ini` instead.
+
+### Deprecated
+
+- All previous configuration variable names (`FRONTEND_PORT`,
+  `WEBFRONTEND_ADDRESS`, `AUTH_ADDRESS`, `CUSTOMGAMEOPTIONS_*`, …). They still
+  work but log a warning naming the `MHSE__` replacement.
+- A non-empty `ConfigOverride.ini` in the runtime config directory. It is still
+  read, with a warning, when `/data/ConfigOverride.ini` doesn't exist.
 
 ### Removed
 
@@ -36,6 +62,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 1.0.1 fork and `integration-master` images, along with PostgreSQL
   persistence support (entrypoint options, Compose overlay, tests, and docs).
 - `MHSERVEREMU_BRANCH` build arg and the `config-test` Dockerfile stage.
+- `MHSERVEREMU_VERSION` build arg and the per-version `Config.ini.template`
+  files. Supported versions are now listed in the `Makefile`.
+- Re-export of legacy variable names (such as `MAX_BACKUP_NUMBER`) into the
+  container environment.
+- The warning for URL values that don't start with `http://` or `https://`.
 
 ### Fixed
 

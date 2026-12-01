@@ -16,9 +16,7 @@ controllers:
           repository: docker.io/zkoesters/mhserveremu
           tag: 1.0.3
         env:
-          - name: FRONTEND_BIND_IP
-            value: "0.0.0.0"
-          - name: WEBFRONTEND_ADDRESS
+          - name: MHSE__WebFrontend__Address
             value: "*"
         stdin: true
         tty: true

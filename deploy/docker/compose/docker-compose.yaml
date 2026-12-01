@@ -16,9 +16,8 @@ services:
       - path: .env
         required: false
     environment:
-      WEBFRONTEND_ADDRESS: "*"
-      FRONTEND_BIND_IP: "0.0.0.0"
-      FRONTEND_PUBLIC_ADDRESS: "fes.mhserveremu.localdev"
+      MHSE__WebFrontend__Address: "*"
+      MHSE__Frontend__PublicAddress: "fes.mhserveremu.localdev"
     ports:
       - "4306:4306/tcp"
       - "4306:4306/udp"

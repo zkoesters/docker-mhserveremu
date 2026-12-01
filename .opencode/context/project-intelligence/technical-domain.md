@@ -14,32 +14,23 @@
 |-------|-----------|-------|
 | Packaging | Docker (multi-stage) | Ubuntu + Alpine variants kept in sync |
 | Runtime | .NET 10 (`net10.0`) | Clones and builds upstream MHServerEmu during Docker image build; this repo defines the images/packaging |
-| Config | Bash + INI templates | `%%UPPER_SNAKE_CASE%%` placeholders |
+| Config | Bash + POSIX awk | `mhserveremu-config` layers upstream `Config.ini`, image defaults, override file, `MHSE__` env |
 | Automation | GNU Make | Version/variant matrix via `define`/`foreach` |
 | Base images | Pinned tags | Renovate manages updates — never use `latest` |
 
-Supported versions inferred from `*/Config.ini.template` directories (`1.0.3`, `nightly`).
+Supported versions are listed in `ALL_VERSIONS` in the `Makefile` (`1.0.3`, `nightly`).
 `nightly` tracks upstream `dev`; all others track a branch matching the directory name.
 
 ## Code Patterns
 
-### Adding an environment variable (data-driven, not imperative)
+### Configuration (no per-setting code)
 ```bash
-# 1. Add to ENV_VARS table in docker-entrypoint.sh:
-#    PRIMARY_VAR|LEGACY_VAR_OR_EMPTY|default_value
-FRONTEND_PORT||4306
+# Every upstream setting is available as MHSE__<Section>__<Key>; nothing to add.
+MHSE__Frontend__Port=4306
 
-# 2. Add validation to VALIDATIONS table:
-#    VAR_NAME|TYPE  (types: port, bool, int, number, url)
-FRONTEND_PORT|port
-
-# 3. Add %%PRIMARY_VAR%% to each affected Config.ini.template
-
-# 4. Update the env var configuration table in README.md
-
-# 5. If legacy alias needs re-exporting, add to LEGACY_REEXPORTS:
-#    ALIAS_NAME|SOURCE_VAR
-MAX_BACKUP_NUMBER|DBMANAGER_MAX_BACKUP_NUMBER
+# Change an image default: edit config/image-defaults.ini (+ README table).
+# The ALIASES table in mhserveremu-config is frozen; never add rows.
+# Behavior changes to mhserveremu-config need a test in test/unit/run.sh.
 ```
 
 ### Shell function style
@@ -87,9 +78,9 @@ verify_sha256 "$SQLITE_SOURCE_ARCHIVE_SHA256" "$archive_path"
 ## Naming Conventions
 | Type | Convention | Example |
 |------|-----------|---------|
-| Env vars | `UPPER_SNAKE_CASE`, namespaced | `FRONTEND_PORT`, `DBMANAGER_MAX_BACKUP_NUMBER` |
-| Config placeholders | `%%UPPER_SNAKE_CASE%%` | `%%FRONTEND_PORT%%` |
-| Shell functions | `lower_snake_case` | `resolve_env_var`, `validate_work_dir` |
+| Server settings | `MHSE__<Section>__<Key>` from upstream `Config.ini` | `MHSE__Frontend__Port` |
+| Image-level env vars | `MHSERVEREMU_UPPER_SNAKE_CASE` | `MHSERVEREMU_CONFIG_OVERRIDE_FILE` |
+| Shell functions | `lower_snake_case` | `set_value`, `validate_work_dir` |
 | Files | `kebab-case` | `docker-entrypoint.sh`, `build-sqlinterop.sh` |
 | Make targets | `lower-kebab-case` | `build-1.0.3`, `test-prepare` |
 
@@ -108,19 +99,22 @@ verify_sha256 "$SQLITE_SOURCE_ARCHIVE_SHA256" "$archive_path"
 - SHA256 checksum every downloaded artifact before use
 - Downloads use `--proto '=https' --tlsv1.2` (HTTPS only, TLS 1.2+)
 - Validate `TARGETARCH` early with fast-fail (`amd64|arm64` only)
-- Validate all env vars before template substitution (type-checked: port/bool/int/number/url)
+- Validate all config overrides before writing `Config.ini` (type inferred from upstream defaults: bool/number/string)
+- awk must be POSIX (mawk on Ubuntu, busybox awk on Alpine); never pass arbitrary values via `awk -v`
 - Fail fast with specific, actionable error messages — never silently swallow errors
 - `strip` calls use `|| true` (best-effort, documented why)
 
 ## 📂 Codebase References
 | File | Purpose |
 |------|---------|
-| `docker-entrypoint.sh` | ENV_VARS / VALIDATIONS / LEGACY_REEXPORTS tables; template substitution |
+| `docker-entrypoint.sh` | Resolves override file; runs `mhserveremu-config` |
+| `mhserveremu-config` | Config.ini generation, validation, frozen `ALIASES` table |
+| `config/image-defaults.ini` | The image's changes to upstream defaults |
+| `test/unit/run.sh` | Unit tests for `mhserveremu-config` |
 | `Dockerfile` | Ubuntu multi-stage build (sqlinterop-build → build-stage → final) |
 | `Dockerfile.alpine` | Alpine variant — kept in sync with `Dockerfile` |
 | `scripts/build-sqlinterop.sh` | SHA256 verification, arch validation, cleanup trap patterns |
 | `Makefile` | Version/variant matrix, `define`/`foreach` build targets |
-| `*/Config.ini.template` | `%%PLACEHOLDER%%` format per supported version |
 | `.hadolint.yaml` | Hadolint ignore rationale |
 | `test/mhserveremu-config.sh` | docker-library test framework integration |
 
