@@ -12,8 +12,8 @@ set -Eeuo pipefail
 
 DOCKER="${DOCKER:-docker}"
 VOLUME_OPTS="${VOLUME_OPTS:-ro}"
-UBUNTU_IMAGE="ubuntu:24.04"
-ALPINE_IMAGE="alpine:3.24"
+UBUNTU_IMAGE="docker.io/library/ubuntu:24.04"
+ALPINE_IMAGE="docker.io/library/alpine:3.24"
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 

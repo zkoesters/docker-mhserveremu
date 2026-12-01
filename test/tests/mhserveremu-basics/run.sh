@@ -12,8 +12,8 @@ image="$1"
 
 # Test helper images — update these when newer versions are available.
 # Managed automatically by Renovate via regex manager (see renovate.json).
-CURL_IMAGE="curlimages/curl:8.17.0"
-SQLITE3_IMAGE="keinos/sqlite3:3.51.0"
+CURL_IMAGE="docker.io/curlimages/curl:8.17.0"
+SQLITE3_IMAGE="docker.io/keinos/sqlite3:3.51.0"
 # Match the app container UID so sqlite can open /data/Account.db when mounted
 # from the named volume (DB file is owned by UID 1654 in the image).
 SQLITE3_USER="1654:1654"
