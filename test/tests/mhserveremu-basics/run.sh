@@ -18,16 +18,16 @@ SQLITE3_IMAGE="keinos/sqlite3:3.51.0"
 # from the named volume (DB file is owned by UID 1654 in the image).
 SQLITE3_USER="1654:1654"
 
-export FRONTEND_BIND_IP='0.0.0.0'
-export AUTH_ADDRESS='*'
-export WEBFRONTEND_ADDRESS='*'
+# Frontend.BindIP is left at its 0.0.0.0 default on purpose: the test relies
+# on the image default being reachable from another container.
+export MHSE__WebFrontend__Address='*'
 
 cname="mhserveremu-container-$RANDOM-$RANDOM"
 nname="mhserveremu-network-$RANDOM-$RANDOM"
 vname="mhserveremu-data-$RANDOM-$RANDOM"
 docker volume create "$vname"
 nid="$(docker network create "$nname")"
-cid="$(docker run -itd --network "$nname" -e FRONTEND_BIND_IP -e AUTH_ADDRESS -e WEBFRONTEND_ADDRESS -v "$vname":/data --name "$cname" "$image")"
+cid="$(docker run -itd --network "$nname" -e MHSE__WebFrontend__Address -v "$vname":/data --name "$cname" "$image")"
 # shellcheck disable=SC2064  # Intentional early expansion: capture IDs at trap-set time
 trap "docker rm -vf '$cid' > /dev/null && docker volume rm -f '$vname' > /dev/null && docker network rm -f '$nid'" EXIT
 
@@ -62,6 +62,12 @@ while ! docker_curl "http://$cname:8080/ServerStatus" &> /dev/null; do
 done
 
 [ "$(docker_curl "http://$cname:8080/ServerStatus")" = 200 ]
+
+# Validate the generated Config.ini layers: upstream default, image default, env
+config="$(docker exec "$cid" cat /run/mhserveremu/config/Config.ini)"
+grep -qx 'BindIP=0.0.0.0' <<< "$config"
+grep -qx 'Address=\*' <<< "$config"
+grep -qx 'FileName=/data/Account.db' <<< "$config"
 
 # Validate SQLite database was created and is accessible
 tries=10

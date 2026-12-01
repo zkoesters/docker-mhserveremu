@@ -7,7 +7,8 @@ on:
       - "Dockerfile.alpine"
       - "docker-entrypoint.sh"
       - "start-server"
-      - "**/Config.ini.template"
+      - "config/**"
+      - "mhserveremu-config"
       - "Makefile"
   schedule:
     - cron: '15 7 * * *'
@@ -38,8 +39,8 @@ jobs:
           fi
           printf 'Building %s at %s\n' "$REF" "$commit"
           matrix="$(jq -cn --arg repository "$REPOSITORY" --arg ref "$REF" --arg commit "$commit" '[
-            {repository: $repository, ref: $ref, commit: $commit, version_dir: "nightly", tag: "nightly",        dockerfile: "Dockerfile"},
-            {repository: $repository, ref: $ref, commit: $commit, version_dir: "nightly", tag: "nightly-alpine", dockerfile: "Dockerfile.alpine"}
+            {repository: $repository, ref: $ref, commit: $commit, tag: "nightly",        dockerfile: "Dockerfile"},
+            {repository: $repository, ref: $ref, commit: $commit, tag: "nightly-alpine", dockerfile: "Dockerfile.alpine"}
           ]')"
           printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
 

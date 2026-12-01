@@ -4,6 +4,8 @@
 #   make build                              Build all image versions and variants.
 #   make test                               Run the test suite against all images.
 #   make all                                Build then test.
+#   make unit-test                          Run config generator unit tests.
+#   make unit-test-containers               Unit tests under mawk and busybox awk.
 #   make build VERSION=1.0.3                Build a specific version (default + alpine).
 #   make build VERSION=1.0.3 VARIANT=alpine Build only the alpine variant.
 #
@@ -32,8 +34,8 @@ DOCKER_BUILDKIT ?= 1
 
 export DOCKER_BUILDKIT
 
-# Supported versions are inferred from Config.ini.template directories.
-ALL_VERSIONS := $(sort $(foreach cfg,$(wildcard */Config.ini.template),$(cfg:%/Config.ini.template=%)))
+# Supported versions. Each one tracks the upstream branch given by `branch`.
+ALL_VERSIONS := 1.0.3 nightly
 
 # Map version directories to the upstream git branch they track.
 # Versions whose directory name matches the branch are handled by the
@@ -80,7 +82,6 @@ ifeq ($(do_default),true)
 		--build-arg MHSERVEREMU_REPOSITORY=$(call repository,$1) \
 		--build-arg MHSERVEREMU_REF=$(or $(MHSERVEREMU_REF),$(call branch,$1)) \
 		--build-arg MHSERVEREMU_COMMIT=$(MHSERVEREMU_COMMIT) \
-		--build-arg MHSERVEREMU_VERSION=$1 \
 		-t $(REPO_NAME)/$(IMAGE_NAME):$(shell echo $1) \
 		-f Dockerfile .
 	$(DOCKER) images $(REPO_NAME)/$(IMAGE_NAME):$(shell echo $1)
@@ -90,13 +91,18 @@ ifeq ($(do_alpine),true)
 		--build-arg MHSERVEREMU_REPOSITORY=$(call repository,$1) \
 		--build-arg MHSERVEREMU_REF=$(or $(MHSERVEREMU_REF),$(call branch,$1)) \
 		--build-arg MHSERVEREMU_COMMIT=$(MHSERVEREMU_COMMIT) \
-		--build-arg MHSERVEREMU_VERSION=$1 \
 		-t $(REPO_NAME)/$(IMAGE_NAME):$(shell echo $1)-alpine \
 		-f Dockerfile.alpine .
 	$(DOCKER) images $(REPO_NAME)/$(IMAGE_NAME):$(shell echo $1)-alpine
 endif
 endef
 $(foreach version,$(VERSIONS),$(eval $(call build-version,$(version))))
+
+unit-test:
+	bash test/unit/run.sh
+
+unit-test-containers:
+	DOCKER=$(DOCKER) bash test/unit/run-in-containers.sh
 
 test-prepare:
 ifeq ("$(wildcard $(OFFIMG_LOCAL_CLONE))","")
@@ -116,6 +122,6 @@ endif
 endef
 $(foreach version,$(VERSIONS),$(eval $(call test-version,$(version))))
 
-.PHONY: build all test-prepare test \
+.PHONY: build all test-prepare test unit-test unit-test-containers \
 		$(foreach version,$(VERSIONS),build-$(version)) \
 		$(foreach version,$(VERSIONS),test-$(version)) \

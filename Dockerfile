@@ -4,7 +4,6 @@
 #   MHSERVEREMU_REPOSITORY - upstream MHServerEmu git repository
 #   MHSERVEREMU_REF        - git ref to fetch when MHSERVEREMU_COMMIT is empty
 #   MHSERVEREMU_COMMIT     - immutable git commit to fetch and verify
-#   MHSERVEREMU_VERSION - directory containing Config.ini.template (e.g. "1.0.3", "nightly")
 #   SQLITE_INTEROP_VERSION         - System.Data.SQLite source version (default: 1.0.119.0)
 #   SQLITE_SOURCE_ARCHIVE_SHA256   - SHA256 for sqlite source archive
 #   APP_UID             - runtime user/group ID (default: 1654)
@@ -108,7 +107,6 @@ COPY ["Calligraphy.sip", "mu_cdata.sip", "/tmp/mhserveremu-app/Data/Game/"]
 
 FROM mcr.microsoft.com/dotnet/runtime:${DOTNET_RUNTIME_TAG}
 
-ARG MHSERVEREMU_VERSION=1.0.3
 ARG MHSERVEREMU_REPOSITORY=https://github.com/Crypto137/MHServerEmu.git
 ARG MHSERVEREMU_REF=1.0.3
 ARG MHSERVEREMU_COMMIT=
@@ -130,12 +128,13 @@ RUN set -eux \
     && rm -rf /var/lib/apt/lists/* \
     && ln -s /usr/share/mhserveremu/MHServerEmu /usr/bin/MHServerEmu \
     && install -d -o "$APP_UID" -g "$APP_UID" /data /run/mhserveremu \
-    && rm -f /usr/share/mhserveremu/Config.ini /usr/share/mhserveremu/ConfigOverride.ini \
+    && mv /usr/share/mhserveremu/Config.ini /usr/share/mhserveremu/Config.upstream.ini \
+    && rm -f /usr/share/mhserveremu/ConfigOverride.ini \
     && ln -s /run/mhserveremu/config/Config.ini /usr/share/mhserveremu/Config.ini \
     && ln -s /run/mhserveremu/config/ConfigOverride.ini /usr/share/mhserveremu/ConfigOverride.ini
 
-COPY ${MHSERVEREMU_VERSION}/Config.ini.template /usr/share/mhserveremu/Config.ini.template
-COPY ["docker-entrypoint.sh", "start-server", "/usr/local/bin/"]
+COPY config/image-defaults.ini /usr/share/mhserveremu/Config.image-defaults.ini
+COPY ["docker-entrypoint.sh", "mhserveremu-config", "start-server", "/usr/local/bin/"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD ["wget", "-qO", "/dev/null", "http://localhost:8080/ServerStatus"]
