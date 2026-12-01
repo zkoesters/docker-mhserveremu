@@ -6,10 +6,10 @@ Guidance for AI coding agents working in this repository.
 
 Docker image packaging for [MHServerEmu](https://github.com/Crypto137/MHServerEmu), a
 Marvel Heroes private server emulator. The repo contains two consolidated, parameterized
-Dockerfiles (Ubuntu and Alpine), a table-driven entrypoint script, version-specific
-`Config.ini.template` files, and Makefile-based build/test automation.
+Dockerfiles (Ubuntu and Alpine), an entrypoint that generates `Config.ini` via the
+`mhserveremu-config` script, and Makefile-based build/test automation.
 
-Primary languages: Bash, Dockerfile, YAML, INI templates.
+Primary languages: Bash, POSIX awk, Dockerfile, YAML, INI.
 
 ## Build commands
 
@@ -27,7 +27,7 @@ make build VERSION=1.0.3 VARIANT=alpine
 make all
 ```
 
-Supported versions are inferred from directories containing a `Config.ini.template`
+Supported versions are listed in `ALL_VERSIONS` in the `Makefile`
 (currently `1.0.3`, `nightly`). The `nightly` version tracks the `dev`
 branch upstream; all others track a branch matching the directory name.
 
@@ -42,6 +42,12 @@ make test VERSION=1.0.3
 
 # Run tests for a single version + variant
 make test VERSION=1.0.3 VARIANT=alpine
+
+# Unit tests for mhserveremu-config (fast, no images or game data needed)
+make unit-test
+
+# Same unit tests under mawk (Ubuntu) and busybox awk (Alpine)
+make unit-test-containers
 ```
 
 Tests use the [docker-library/official-images](https://github.com/docker-library/official-images)
@@ -55,7 +61,7 @@ ShellCheck and Hadolint run in CI (`test.yml`). To run locally:
 
 ```bash
 # Lint shell scripts
-shellcheck docker-entrypoint.sh start-server scripts/build-sqlinterop.sh
+shellcheck docker-entrypoint.sh mhserveremu-config start-server scripts/build-sqlinterop.sh test/unit/*.sh
 
 # Lint Dockerfiles
 hadolint Dockerfile
@@ -95,10 +101,8 @@ rationale. Do not suppress other rules without a documented reason.
 
 ### Data-driven patterns
 
-`docker-entrypoint.sh` uses pipe-delimited heredoc tables instead of long if/case
-chains. Follow the same pattern when adding new environment variables or validations —
-add a single line to the relevant table (`ENV_VARS`, `VALIDATIONS`, `LEGACY_REEXPORTS`),
-not new imperative code.
+Prefer pipe-delimited heredoc tables over long if/case chains (see the `ALIASES`
+table in `mhserveremu-config`).
 
 ### Dockerfiles
 
@@ -112,16 +116,17 @@ not new imperative code.
   unversioned tags. Renovate manages these updates.
 - `ARG` before `FROM` when the arg is used in the `FROM` line.
 
-### Config templates
+### awk
 
-- Placeholders use `%%UPPER_SNAKE_CASE%%` format matching the primary env var name.
-- Legacy placeholder names (deprecated aliases) are substituted in addition to primary
-  names for backward compatibility.
+- awk code must be POSIX: it runs on mawk (Ubuntu image) and busybox awk (Alpine
+  image). No `gensub`, `IGNORECASE`, or other gawk extensions.
+- Never pass arbitrary values with `awk -v` (it interprets backslash escapes); use a
+  file or `ENVIRON`.
 
 ### Naming conventions
 
-- Environment variables: `UPPER_SNAKE_CASE`, namespaced by component
-  (e.g. `FRONTEND_PORT`, `WEBFRONTEND_ADDRESS`, `CUSTOMGAMEOPTIONS_AUTO_UNLOCK_AVATARS`).
+- Server settings: `MHSE__<Section>__<Key>`, derived from upstream's `Config.ini`, never
+  hand-named. Image-level variables: `MHSERVEREMU_UPPER_SNAKE_CASE`.
 - Shell functions: `lower_snake_case`.
 - Make targets: `lower-kebab-case` (e.g. `build-1.0.3`, `test-prepare`).
 
@@ -140,15 +145,19 @@ not new imperative code.
   (e.g. `strip "$dll_path" >/dev/null 2>&1 || true` — strip is best-effort).
 - SHA256 checksums must be verified for any downloaded artifact before use.
 
-## Adding a new environment variable
+## Configuration
 
-1. Add a `PRIMARY_VAR|LEGACY_VAR_OR_EMPTY|default_value` line to `ENV_VARS` in
-   `docker-entrypoint.sh`.
-2. Add a `VAR_NAME|type` line to `VALIDATIONS` (types: `port`, `bool`, `int`, `number`,
-   `url`).
-3. Add `%%PRIMARY_VAR%%` to each affected `Config.ini.template`.
-4. Update the configuration table in `README.md`.
-5. If a legacy alias needs re-exporting, add it to `LEGACY_REEXPORTS`.
+`Config.ini` is generated at startup by `mhserveremu-config` from upstream's shipped
+`Config.ini` (kept in the image as `Config.upstream.ini`), `config/image-defaults.ini`,
+the user override file, and environment variables. See README.md for precedence.
+
+- New upstream settings need no changes here: they're available as
+  `MHSE__<Section>__<Key>` automatically.
+- To change an image default, edit `config/image-defaults.ini` and the image-defaults
+  table in `README.md`.
+- The `ALIASES` table in `mhserveremu-config` is frozen for backward compatibility.
+  Never add rows to it.
+- Behavior changes to `mhserveremu-config` need a test in `test/unit/run.sh`.
 
 ## Commit message style
 

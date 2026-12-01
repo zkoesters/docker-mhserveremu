@@ -101,7 +101,7 @@ spec:
             capabilities:
               drop:
                 - ALL
-            readOnlyRootFilesystem: false  # MHServerEmu writes Config.ini at startup
+            readOnlyRootFilesystem: false  # the entrypoint writes Config.ini at startup
           resources:
             requests:
               cpu: 1000m
@@ -110,11 +110,9 @@ spec:
               cpu: 1000m
               memory: 2Gi
           env:
-            - name: FRONTEND_BIND_IP
-              value: "0.0.0.0"
-            - name: WEBFRONTEND_ADDRESS
+            - name: MHSE__WebFrontend__Address
               value: "*"
-            - name: FRONTEND_PUBLIC_ADDRESS
+            - name: MHSE__Frontend__PublicAddress
               value: "fe.mhserveremu.localdev"
           ports:
             - name: http

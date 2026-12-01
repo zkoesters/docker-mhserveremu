@@ -88,19 +88,27 @@ test framework, which is automatically cloned to `~/official-images` on first ru
 The test script (`test/tests/mhserveremu-basics/run.sh`) validates:
 
 1. The container starts and the web frontend responds with HTTP 200 on `/ServerStatus`.
-2. The SQLite database (`/data/Account.db`) is created and queryable.
+2. The generated `Config.ini` contains the expected upstream, image and env values.
+3. The SQLite database (`/data/Account.db`) is created and queryable.
 
-## Adding a new environment variable
+`mhserveremu-config`, which generates `Config.ini`, has its own unit tests that
+need no images or game data:
 
-1. Add a line to the `ENV_VARS` table in `docker-entrypoint.sh`:
-   ```
-   NEW_VARIABLE_NAME|LEGACY_ALIAS_OR_EMPTY|default_value
-   ```
-2. Add the `%%NEW_VARIABLE_NAME%%` placeholder to the relevant
-   `Config.ini.template` files.
-3. Update the configuration table in `README.md`.
-4. If the variable has a legacy alias that needs re-exporting, add a line to
-   `LEGACY_REEXPORTS` in `docker-entrypoint.sh`.
+```bash
+make unit-test             # local awk
+make unit-test-containers  # mawk (Ubuntu) and busybox awk (Alpine)
+```
+
+## Configuration changes
+
+Every upstream setting is configurable as `MHSE__<Section>__<Key>` with no
+changes to this repo, including settings that upstream adds later.
+
+- To change a default the image applies, edit `config/image-defaults.ini` and
+  the image-defaults table in `README.md`.
+- The deprecated-name `ALIASES` table in `mhserveremu-config` is frozen. Don't
+  add rows to it.
+- Changes to `mhserveremu-config` need a test in `test/unit/run.sh`.
 
 ## Project structure
 
@@ -108,11 +116,11 @@ The test script (`test/tests/mhserveremu-basics/run.sh`) validates:
 .
 ├── Dockerfile              # Consolidated Ubuntu Dockerfile (parameterized)
 ├── Dockerfile.alpine       # Consolidated Alpine Dockerfile (parameterized)
-├── docker-entrypoint.sh    # Table-driven entrypoint (env resolution + Config.ini generation)
+├── docker-entrypoint.sh    # Entrypoint: resolves the override file, runs mhserveremu-config
+├── mhserveremu-config      # Generates Config.ini from upstream defaults, INI layers and env
 ├── start-server            # Simple exec wrapper for MHServerEmu
-├── Makefile                # Build and test automation
-├── 1.0.3/                  # Version-specific Config.ini.template
-├── nightly/                # Nightly Config.ini.template
+├── Makefile                # Build and test automation (ALL_VERSIONS lists supported versions)
+├── config/                 # image-defaults.ini: the image's changes to upstream defaults
 ├── deploy/                 # Docker Compose and Kubernetes deployment examples
 ├── test/                   # Test configuration and scripts
 └── .github/workflows/      # CI/CD pipelines

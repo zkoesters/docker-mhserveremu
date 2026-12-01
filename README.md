@@ -65,82 +65,113 @@ These are exposed as Docker build args and are intentionally explicit for review
 
 ## Configuration
 
-The images expose environment variables to generate `Config.ini` at container start.
+MHServerEmu reads its settings from `Config.ini`. At each start the image
+builds that file from these layers, each overriding the ones before it:
 
-Supported variable set (`1.0.3` and `nightly`):
+1. Upstream's own `Config.ini` for the bundled server version, which holds every
+   setting with its upstream default.
+2. The image defaults (see below).
+3. Your override file, if present: `/data/ConfigOverride.ini`, or the path in
+   `MHSERVEREMU_CONFIG_OVERRIDE_FILE`.
+4. Deprecated environment variable names (see below).
+5. `MHSE__<Section>__<Key>` environment variables.
 
-| Environment Variable                                  | Default                                    | 1.0.3              | Nightly            |
-|-------------------------------------------------------|--------------------------------------------|--------------------|--------------------|
-| `FRONTEND_BIND_IP`                                    | `127.0.0.1`                                | :white_check_mark: | :white_check_mark: |
-| `FRONTEND_PORT`                                       | `4306`                                     | :white_check_mark: | :white_check_mark: |
-| `FRONTEND_PUBLIC_ADDRESS`                             | `127.0.0.1`                                | :white_check_mark: | :white_check_mark: |
-| `WEBFRONTEND_ADDRESS`                                 | `localhost`                                | :white_check_mark: | :white_check_mark: |
-| `WEBFRONTEND_PORT`                                    | `8080`                                     | :white_check_mark: | :white_check_mark: |
-| `WEBFRONTEND_ENABLE_LOGIN_RATE_LIMIT`                 | `false`                                    | :white_check_mark: | :white_check_mark: |
-| `WEBFRONTEND_ENABLE_LOGING_RATE_LIMIT`                | `false`                                    | :white_check_mark: | :white_check_mark: |
-| `PLAYERMANAGER_USE_JSON_DB_MANAGER`                   | `false`                                    | :white_check_mark: | :white_check_mark: |
-| `PLAYERMANAGER_NEWS_URL`                              | `http://localhost/news`                    | :white_check_mark: | :white_check_mark: |
-| `DBMANAGER_MAX_BACKUP_NUMBER`                         | `5`                                        | :white_check_mark: | :white_check_mark: |
-| `DBMANAGER_BACKUP_INTERVAL_MINUTES`                   | `15`                                       | :white_check_mark: | :white_check_mark: |
-| `GAMEDATA_LOAD_ALL_PROTOTYPES`                        | `false`                                    | :white_check_mark: | :white_check_mark: |
-| `GAMEDATA_USE_EQUIPMENT_SLOT_TABLE_CACHE`             | `false`                                    | :white_check_mark: | :white_check_mark: |
-| `GAMEDATA_ENABLE_LIVE_TUNING_EVENTS`                  | `true`                                     | :white_check_mark: | :white_check_mark: |
-| `GAMEDATA_AUTO_REFRESH_LIVE_TUNING`                   | `true`                                     | :white_check_mark: | :white_check_mark: |
-| `GAMEDATA_LOAD_LOCALE_FILES`                          | `false`                                    | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_AUTO_UNLOCK_AVATARS`               | `true`                                     | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_AUTO_UNLOCK_TEAMUPS`               | `true`                                     | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_ALLOW_SAME_GROUP_TALENTS`          | `false`                                    | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_DISABLE_INSTANCED_LOOT`            | `false`                                    | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_DISABLE_ACCOUNT_BINDING`           | `false`                                    | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_DISABLE_CHARACTER_BINDING`         | `true`                                     | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_USE_PRESTIGE_LOOT_TABLE`           | `false`                                    | :white_check_mark: | :white_check_mark: |
-| `CUSTOMGAMEOPTIONS_APPLY_HIDDEN_PVP_DAMAGE_MODIFIERS` | `false`                                    | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_GAZILLIONITE_BALANCE_FOR_NEW_ACCOUNTS`      | `10000`                                    | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_ES_TO_GAZILLIONITE_CONVERSION_RATIO`        | `2.25`                                     | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_ES_TO_GAZILLIONITE_CONVERSION_STEP`         | `4`                                        | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_GIFTING_OMEGA_LEVEL_REQUIRED`               | `0`                                        | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_GIFTING_INFINITY_LEVEL_REQUIRED`            | `0`                                        | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_HOME_PAGE_URL`                              | `http://localhost/store`                   | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_HOME_BANNER_PAGE_URL`                       | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_HEROES_BANNER_PAGE_URL`                     | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_COSTUMES_BANNER_PAGE_URL`                   | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_BOOSTS_BANNER_PAGE_URL`                     | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_CHESTS_BANNER_PAGE_URL`                     | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_SPECIALS_BANNER_PAGE_URL`                   | `http://localhost/store/images/banner.png` | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_REAL_MONEY_URL`                             | `https://localhost/MTXStore/AddG`          | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_REWRITE_ORIGINAL_BUNDLE_URLS`               | `true`                                     | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_BUNDLE_INFO_URL`                            | `http://localhost/bundles/`                | :white_check_mark: | :white_check_mark: |
-| `MTXSTORE_BUNDLE_IMAGE_URL`                           | `http://localhost/bundles/images/`         | :white_check_mark: | :white_check_mark: |
+Environment variables always win over files.
 
-Temporary compatibility aliases (accepted by `1.0.3` and `nightly`, but use the preferred names above in new deployments):
+### Environment variables
 
-| Legacy variable                         | Preferred variable                               |
-|-----------------------------------------|--------------------------------------------------|
-| `AUTH_ADDRESS`                          | `WEBFRONTEND_ADDRESS`                            |
-| `AUTH_PORT`                             | `WEBFRONTEND_PORT`                               |
-| `USE_JSON_DB_MANAGER`                   | `PLAYERMANAGER_USE_JSON_DB_MANAGER`              |
-| `NEWS_URL`                              | `PLAYERMANAGER_NEWS_URL`                         |
-| `MAX_BACKUP_NUMBER`                     | `DBMANAGER_MAX_BACKUP_NUMBER`                    |
-| `BACKUP_INTERVAL_MINUTES`               | `DBMANAGER_BACKUP_INTERVAL_MINUTES`              |
-| `LOAD_ALL_PROTOTYPES`                   | `GAMEDATA_LOAD_ALL_PROTOTYPES`                   |
-| `USE_EQUIPMENT_SLOT_TABLE_CACHE`        | `GAMEDATA_USE_EQUIPMENT_SLOT_TABLE_CACHE`        |
-| `AUTO_UNLOCK_AVATARS`                   | `CUSTOMGAMEOPTIONS_AUTO_UNLOCK_AVATARS`          |
-| `AUTO_UNLOCK_TEAMUPS`                   | `CUSTOMGAMEOPTIONS_AUTO_UNLOCK_TEAMUPS`          |
-| `ALLOW_SAME_GROUP_TALENTS`              | `CUSTOMGAMEOPTIONS_ALLOW_SAME_GROUP_TALENTS`     |
-| `DISABLE_INSTANCED_LOOT`                | `CUSTOMGAMEOPTIONS_DISABLE_INSTANCED_LOOT`       |
-| `DISABLE_ACCOUNT_BINDING`               | `CUSTOMGAMEOPTIONS_DISABLE_ACCOUNT_BINDING`      |
-| `DISABLE_CHARACTER_BINDING`             | `CUSTOMGAMEOPTIONS_DISABLE_CHARACTER_BINDING`    |
-| `USE_PRESTIGE_LOOT_TABLE`               | `CUSTOMGAMEOPTIONS_USE_PRESTIGE_LOOT_TABLE`      |
-| `GAZILLIONITE_BALANCE_FOR_NEW_ACCOUNTS` | `MTXSTORE_GAZILLIONITE_BALANCE_FOR_NEW_ACCOUNTS` |
-| `ES_TO_GAZILLIONITE_CONVERSION_RATIO`   | `MTXSTORE_ES_TO_GAZILLIONITE_CONVERSION_RATIO`   |
-| `STORE_HOME_PAGE_URL`                   | `MTXSTORE_HOME_PAGE_URL`                         |
-| `STORE_HOME_BANNER_PAGE_URL`            | `MTXSTORE_HOME_BANNER_PAGE_URL`                  |
-| `STORE_HEROES_BANNER_PAGE_URL`          | `MTXSTORE_HEROES_BANNER_PAGE_URL`                |
-| `STORE_COSTUMES_BANNER_PAGE_URL`        | `MTXSTORE_COSTUMES_BANNER_PAGE_URL`              |
-| `STORE_BOOSTS_BANNER_PAGE_URL`          | `MTXSTORE_BOOSTS_BANNER_PAGE_URL`                |
-| `STORE_CHESTS_BANNER_PAGE_URL`          | `MTXSTORE_CHESTS_BANNER_PAGE_URL`                |
-| `STORE_SPECIALS_BANNER_PAGE_URL`        | `MTXSTORE_SPECIALS_BANNER_PAGE_URL`              |
-| `STORE_REAL_MONEY_URL`                  | `MTXSTORE_REAL_MONEY_URL`                        |
+Any setting can be set as `MHSE__<Section>__<Key>`, using the section and key
+names from upstream's
+[`Config.ini`](https://github.com/Crypto137/MHServerEmu/blob/master/src/MHServerEmu/Config.ini)
+(check the branch that matches your image version). Names are not case-sensitive.
+
+```yaml
+environment:
+  MHSE__Frontend__PublicAddress: "fes.example.com"
+  MHSE__WebFrontend__Address: "*"
+  MHSE__CustomGameOptions__AutoUnlockAvatars: "false"
+  MHSE__GroupingManager__MotdText: "Welcome!"
+```
+
+Values are checked at startup, and the container exits with an error if any are
+wrong:
+
+- An `MHSE__` name that matches no setting is an error, so typos don't slip by
+  unnoticed.
+- A value's type is taken from upstream's default. Settings that default to
+  `true`/`false` accept only `true` or `false` (in any case). Settings with
+  numeric defaults accept only numbers. Everything else is taken as text.
+
+### Override file
+
+To set many values at once, put an INI file at `/data/ConfigOverride.ini` (or
+point `MHSERVEREMU_CONFIG_OVERRIDE_FILE` at it). Use the same sections and keys
+as upstream's `Config.ini`. You only need the keys you want to change:
+
+```ini
+[GroupingManager]
+ServerName=My Server
+MotdText=Welcome!
+
+[CustomGameOptions]
+AutoUnlockAvatars=false
+```
+
+Keys the server doesn't recognise only produce a warning, so one file can be
+shared across image versions. A wrong value type is an error.
+
+The generated file is at `/run/mhserveremu/config/Config.ini` if you need to see
+the settings the server actually uses.
+
+### Image defaults
+
+The image changes these settings from upstream's defaults:
+
+| Setting                                       | Image default                    |
+|-----------------------------------------------|----------------------------------|
+| `[PlayerManager] NewsUrl`                     | `http://localhost/news`          |
+| `[SQLiteDBManager] FileName`                  | `/data/Account.db`               |
+| `[JsonDBManager] FileName`                    | `/data/DefaultPlayer.json`       |
+| `[CustomGameOptions] AutoUnlockAvatars`       | `true`                           |
+| `[CustomGameOptions] AutoUnlockTeamUps`       | `true`                           |
+| `[CustomGameOptions] DisableCharacterBinding` | `true`                           |
+| `[MTXStore] HomePageUrl`                      | `http://localhost/store`         |
+| `[Leaderboards] DatabaseFile`                 | `/data/Leaderboards.db`          |
+| `[Leaderboards] ScheduleFile`                 | `/data/LeaderboardSchedule.json` |
+
+### Deprecated variable names
+
+The variable names used by earlier images (for example `FRONTEND_PORT`,
+`WEBFRONTEND_ADDRESS`, `AUTH_ADDRESS`, `CUSTOMGAMEOPTIONS_AUTO_UNLOCK_AVATARS`)
+still work, but each one logs a warning naming its replacement. They will be
+removed in a future major release. Some examples:
+
+| Deprecated name                        | Replacement                                                                         |
+|----------------------------------------|-------------------------------------------------------------------------------------|
+| `FRONTEND_PUBLIC_ADDRESS`              | `MHSE__Frontend__PublicAddress`                                                     |
+| `WEBFRONTEND_ADDRESS` / `AUTH_ADDRESS` | `MHSE__WebFrontend__Address`                                                        |
+| `DBMANAGER_MAX_BACKUP_NUMBER`          | `MHSE__SQLiteDBManager__MaxBackupNumber` and `MHSE__JsonDBManager__MaxBackupNumber` |
+
+The full list is the `ALIASES` table in
+[`mhserveremu-config`](mhserveremu-config).
+
+## Migration: `MHSE__` configuration
+
+1. Move environment variables to the `MHSE__<Section>__<Key>` form. The old
+   names still work for now, and the startup warnings tell you each new name.
+2. `[Frontend] BindIP` now defaults to upstream's `0.0.0.0`, so you no longer
+   need to set `FRONTEND_BIND_IP=0.0.0.0`. If you relied on the old
+   `127.0.0.1` default, set `MHSE__Frontend__BindIP=127.0.0.1`.
+3. Environment variables now override the override file. Earlier images
+   applied `ConfigOverride.ini` last.
+4. Put your override file at `/data/ConfigOverride.ini`. A non-empty
+   `ConfigOverride.ini` in the old runtime config directory is still read, with
+   a warning, as long as `/data/ConfigOverride.ini` doesn't exist.
+5. Values are now validated for every setting. A typo in an `MHSE__` name, or a
+   wrong value type anywhere, stops the container at startup instead of being
+   silently ignored.
+6. The entrypoint no longer re-exports legacy variable names (such as
+   `MAX_BACKUP_NUMBER`) into the container environment.
 
 ## Migration: `1.0.1` -> `1.0.3`
 
@@ -158,12 +189,12 @@ Temporary compatibility aliases (accepted by `1.0.3` and `nightly`, but use the 
 
 1. Update image tags to `zkoesters/mhserveremu:1.0.0` (or `1.0.0-alpine`).
 2. Replace legacy environment variable names with section-prefixed names.
-3. Start the container and confirm `Config.ini` is generated without unresolved `%%...%%` placeholders.
+3. Start the container and confirm it starts without configuration errors.
 4. Run smoke checks: login, world entry, web frontend access, and persistence to `/data/Account.db`.
 
 ### Renamed environment variables
 
-- Use the legacy-to-preferred mapping table above; all listed `Legacy variable` names are renamed forms.
+- These names have since been deprecated in favour of `MHSE__<Section>__<Key>`; see [Deprecated variable names](#deprecated-variable-names).
 - Legacy names are currently accepted as compatibility aliases, but new deployments should only use preferred names.
 
 ### Removed environment variables
