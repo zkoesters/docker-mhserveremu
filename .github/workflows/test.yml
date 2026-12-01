@@ -2,31 +2,41 @@ name: Tests
 on:
   pull_request:
     branches: [ "main" ]
-    paths:
-      - "Dockerfile"
-      - "Dockerfile.alpine"
-      - "docker-entrypoint.sh"
-      - "start-server"
-      - "config/**"
-      - "mhserveremu-config"
-      - "test/unit/**"
-      - "Makefile"
-      - "**/*.sh"
-      - "README.md"
-      - "CHANGELOG.md"
-      - "deploy/docker/compose/docker-compose.yaml"
-      - "deploy/docker/compose/README.md"
-      - "deploy/docker/compose/.env.example"
-      - ".editorconfig"
-      - ".editorconfig-checker.json"
-      - ".hadolint.yaml"
-      - ".github/workflows/docker-build-push.yml"
-      - ".github/workflows/docker-image.yml"
-      - ".github/workflows/docker-image-nightly.yml"
-      - ".github/workflows/test.yml"
 permissions:
   contents: read
 jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      image: ${{ steps.filter.outputs.image }}
+    steps:
+      - name: Decide whether image tests are needed
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          # Files that affect the built image or the image tests.
+          IMAGE_PATHS: '^(Dockerfile|Dockerfile\.alpine|docker-entrypoint\.sh|start-server|mhserveremu-config|Makefile)$|^(config|scripts|test)/|^\.github/workflows/(docker-build-push|docker-image|docker-image-nightly|test)\.yml$'
+        run: |
+          if ! files="$(gh pr diff "$PR_NUMBER" --repo "$REPO" --name-only)"; then
+            echo "::warning::Could not list changed files; running image tests."
+            echo "image=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf 'Changed files:\n%s\n' "$files"
+          if printf '%s\n' "$files" | grep -Eq "$IMAGE_PATHS"; then
+            echo "image=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No image-affecting changes; image tests will be skipped."
+            echo "image=false" >> "$GITHUB_OUTPUT"
+          fi
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -57,6 +67,8 @@ jobs:
 
   test:
     name: Image Tests
+    needs: changes
+    if: needs.changes.outputs.image == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -79,3 +91,24 @@ jobs:
       - name: Run tests
         run: make test-${{ matrix.version }}
 
+  # The single check required by the main branch ruleset. Its name does not
+  # depend on the version matrix, so upstream version bumps need no ruleset
+  # change. Skipped jobs (no image-affecting changes) count as passing.
+  result:
+    name: Tests
+    if: always()
+    needs: [changes, lint, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check job results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::error::A required job finished with '$result'."; exit 1 ;;
+            esac
+          done
