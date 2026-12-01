@@ -43,7 +43,7 @@ ALL_VERSIONS := 1.0.3 nightly
 branch_nightly=dev
 
 # Resolve the git branch for a given version. Falls back to the version
-# name itself when no explicit mapping exists (e.g. "1.0.3" → "1.0.3").
+# name itself when no explicit mapping exists (e.g. "1.2.3" → "1.2.3").
 branch = $(or $(branch_$(1)),$(1))
 repository = $(or $(repository_$(1)),$(MHSERVEREMU_REPOSITORY))
 

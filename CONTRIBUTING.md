@@ -110,6 +110,22 @@ changes to this repo, including settings that upstream adds later.
   add rows to it.
 - Changes to `mhserveremu-config` need a test in `test/unit/run.sh`.
 
+## Upstream releases
+
+Renovate watches [MHServerEmu releases](https://github.com/Crypto137/MHServerEmu/releases)
+and opens a `feat: update MHServerEmu to vX.Y.Z` PR (labelled `upstream-release`)
+that moves every pinned version to the new release: Dockerfiles, workflow
+matrices, `Makefile`, `README.md`, contributor docs and deploy examples. The
+patterns live in the "Track upstream MHServerEmu releases" custom manager in
+`renovate.json`. If you pin the version somewhere new, add a pattern there.
+
+Renovate only changes version strings. Before merging the PR:
+
+1. Add a `CHANGELOG.md` entry.
+2. Read the upstream release notes and update the Dockerfiles or
+   `config/image-defaults.ini` if the release needs it.
+3. Add a README migration section if users have to do anything to upgrade.
+
 ## Project structure
 
 ```
