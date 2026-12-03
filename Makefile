@@ -99,7 +99,7 @@ endef
 $(foreach version,$(VERSIONS),$(eval $(call build-version,$(version))))
 
 unit-test:
-	bash test/unit/run.sh
+	bash test/unit/run.sh && bash test/unit/scripts.sh
 
 unit-test-containers:
 	DOCKER=$(DOCKER) bash test/unit/run-in-containers.sh
