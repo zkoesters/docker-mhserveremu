@@ -86,33 +86,24 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Track upstream MHServerEmu releases everywhere the supported version is pinned. Patterns are anchored so the CHANGELOG and README migration notes keep their historical versions.",
+      "description": "Track upstream MHServerEmu releases everywhere the supported upstream version is pinned (not image tags, which have their own version). Patterns are anchored so the CHANGELOG and README migration notes keep their historical versions.",
       "managerFilePatterns": [
         "/(^|/)Dockerfile(\\.alpine)?$/",
-        "/^\\.github/workflows/(docker-image|test)\\.yml$/",
+        "/^\\.github/workflows/(release|test)\\.yml$/",
         "/^Makefile$/",
         "/^(README|AGENTS|CONTRIBUTING)\\.md$/",
-        "/^\\.opencode/context/project-intelligence/technical-domain\\.md$/",
-        "/^deploy/docker/compose/docker-compose\\.yaml$/",
-        "/^deploy/kubernetes/examples/common/mhserveremu/deployment\\.yaml$/",
-        "/^deploy/kubernetes/helm/values\\.yaml$/"
+        "/^\\.opencode/context/project-intelligence/technical-domain\\.md$/"
       ],
       "matchStrings": [
+        "REF: (?<currentValue>\\d+\\.\\d+\\.\\d+)",
         "MHSERVEREMU_REF=(?<currentValue>\\d+\\.\\d+\\.\\d+)",
-        "\"ref\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
-        "\"tag\": \"(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:-alpine)?\"",
         "- version: '(?<currentValue>\\d+\\.\\d+\\.\\d+)'",
         "LATEST_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)",
         "ALL_VERSIONS := (?<currentValue>\\d+\\.\\d+\\.\\d+) nightly",
         "make (?:build|test) VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)",
         "`(?<currentValue>\\d+\\.\\d+\\.\\d+)`, `nightly`",
         "`build-(?<currentValue>\\d+\\.\\d+\\.\\d+)`",
-        "Recommended version for the new users: `zkoesters/mhserveremu:(?<currentValue>\\d+\\.\\d+\\.\\d+)`",
-        "\\[zkoesters/mhserveremu:(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:-alpine)?\\]",
-        "tags\\?page=1&name=(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:-alpine)?\\)",
-        "\\| (?<currentValue>\\d+\\.\\d+\\.\\d+) \\|\\n",
-        "image: (?:docker\\.io/)?zkoesters/mhserveremu:(?<currentValue>\\d+\\.\\d+\\.\\d+)",
-        "repository: docker\\.io/zkoesters/mhserveremu\\n\\s+tag: (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+        "\\| (?<currentValue>\\d+\\.\\d+\\.\\d+) \\|\\n"
       ],
       "depNameTemplate": "Crypto137/MHServerEmu",
       "datasourceTemplate": "github-releases",
@@ -160,7 +151,7 @@
         "/^README\\.md$/"
       ],
       "matchStrings": [
-        "(\\|\\s*\\[zkoesters/mhserveremu:(?:[0-9]+\\.[0-9]+\\.[0-9]+|nightly)\\].*\\|\\s*ubuntu:noble\\s*\\|\\s*)(?<currentValue>\\d+\\.\\d+\\.\\d+)(\\s*\\|)"
+        "(\\|\\s*\\[zkoesters/mhserveremu:(?:[0-9]+(?:\\.[0-9]+)*|nightly)\\].*\\|\\s*ubuntu:noble\\s*\\|\\s*)(?<currentValue>\\d+\\.\\d+\\.\\d+)(\\s*\\|)"
       ],
       "depNameTemplate": "mcr.microsoft.com/dotnet/runtime",
       "datasourceTemplate": "docker",
@@ -174,7 +165,7 @@
         "/^README\\.md$/"
       ],
       "matchStrings": [
-        "(\\|\\s*\\[zkoesters/mhserveremu:(?:[0-9]+\\.[0-9]+\\.[0-9]+-alpine|nightly-alpine)\\].*\\|\\s*alpine:3\\.24\\s*\\|\\s*)(?<currentValue>\\d+\\.\\d+\\.\\d+)(\\s*\\|)"
+        "(\\|\\s*\\[zkoesters/mhserveremu:(?:[0-9]+(?:\\.[0-9]+)*-alpine|nightly-alpine)\\].*\\|\\s*alpine:3\\.24\\s*\\|\\s*)(?<currentValue>\\d+\\.\\d+\\.\\d+)(\\s*\\|)"
       ],
       "depNameTemplate": "mcr.microsoft.com/dotnet/runtime",
       "datasourceTemplate": "docker",

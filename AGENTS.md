@@ -23,6 +23,9 @@ make build VERSION=1.0.3
 # Build only the alpine variant of a version
 make build VERSION=1.0.3 VARIANT=alpine
 
+# Build for another game client (default 1.52.0.1700)
+make build VERSION=1.0.3 CLIENT=1.48.0.1712
+
 # Build then test (full pipeline)
 make all
 ```
@@ -30,6 +33,14 @@ make all
 Supported versions are listed in `ALL_VERSIONS` in the `Makefile`
 (currently `1.0.3`, `nightly`). The `nightly` version tracks the `dev`
 branch upstream; all others track a branch matching the directory name.
+
+Game clients are defined only in `scripts/clients.sh`; never hard-code a client
+list elsewhere. Game data lives in `game-data/<client>/` (gitignored) and must
+match `game-data.sha256`.
+
+Image tags follow the image's own semver, published from `vX.Y.Z` git tags
+(see README "Versioning" and CONTRIBUTING "Releasing"). Breaking changes for
+users, including removing deprecated settings, need a major version.
 
 ## Test commands
 
@@ -43,8 +54,12 @@ make test VERSION=1.0.3
 # Run tests for a single version + variant
 make test VERSION=1.0.3 VARIANT=alpine
 
-# Unit tests for mhserveremu-config (fast, no images or game data needed)
+# Unit tests for mhserveremu-config, scripts/ helpers and Makefile client
+# handling (fast, no images or game data needed)
 make unit-test
+
+# Game data verification stage tests (builds the game-data stage only)
+make game-data-test
 
 # Same unit tests under mawk (Ubuntu) and busybox awk (Alpine)
 make unit-test-containers
@@ -52,8 +67,8 @@ make unit-test-containers
 
 Tests use the [docker-library/official-images](https://github.com/docker-library/official-images)
 framework, auto-cloned to `~/official-images` on first run. The test config lives in
-`test/mhserveremu-config.sh`. Tests require `Calligraphy.sip` and `mu_cdata.sip` in the
-repo root (private game data files, not committed).
+`test/mhserveremu-config.sh`. Tests require the client's `Calligraphy.sip` and `mu_cdata.sip`
+in `game-data/<client>/` (private game data files, not committed).
 
 ## Lint commands
 
