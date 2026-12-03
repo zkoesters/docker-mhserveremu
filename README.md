@@ -4,27 +4,27 @@ The `zkoesters/mhserveremu` image provides tags for running [MHServerEmu](https:
 
 # Versions (2026-12-03)
 
-Recommended tag for new users: `zkoesters/mhserveremu:1`
+Recommended tag for new users: `zkoesters/mhserveremu:2`
 
 ### Ubuntu based:
 
 | DockerHub image | Dockerfile | OS | dotnet | MHServerEmu |
 |-----------------|------------|----|--------|-------------|
-| [zkoesters/mhserveremu:1](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | 1.0.3 |
+| [zkoesters/mhserveremu:2](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=2) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | 1.0.3 |
 | [zkoesters/mhserveremu:nightly](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | dev |
 
 ### Alpine based:
 
 | DockerHub image | Dockerfile | OS | dotnet | MHServerEmu |
 |-----------------|------------|----|--------|-------------|
-| [zkoesters/mhserveremu:1-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | 1.0.3 |
+| [zkoesters/mhserveremu:2-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=2-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | 1.0.3 |
 | [zkoesters/mhserveremu:nightly-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | dev |
 
 ### Game clients
 
 Each image is built for one game client. The default tags above are for
 1.52.0.1700; other clients add a suffix before `-alpine`, for example
-`zkoesters/mhserveremu:1-v48` or `zkoesters/mhserveremu:1-v48-alpine`.
+`zkoesters/mhserveremu:2-v48` or `zkoesters/mhserveremu:2-v48-alpine`.
 
 | Client | Tag suffix | Support |
 |--------|------------|---------|
@@ -39,12 +39,14 @@ previous release. Support may be dropped if upstream stops supporting a client.
 
 ### Versioning
 
-Image versions are independent of MHServerEmu versions. Each release
-publishes `X.Y.Z`, `X.Y` and `X` (plus the client and `-alpine` suffixes):
+Image versions are independent of MHServerEmu versions. They start at
+`2.0.0`, because the older tags `0.4.0` to `1.0.3` named MHServerEmu versions.
+Each release publishes `X.Y.Z`, `X.Y` and `X` (plus the client and `-alpine`
+suffixes):
 
 - **Major** (`X`): a change you may have to act on, such as a removed setting,
   a changed default, or a changed path or volume. Pin the major version
-  (`zkoesters/mhserveremu:1`) to receive everything else automatically.
+  (`zkoesters/mhserveremu:2`) to receive everything else automatically.
 - **Minor** (`Y`): new features, or a new MHServerEmu release that needs no
   action from you.
 - **Patch** (`Z`): fixes and base image or dependency updates.
@@ -58,11 +60,11 @@ is the MHServerEmu version, `org.opencontainers.image.revision` the upstream
 commit, and `io.mhserveremu.client` the game client.
 
 ```bash
-docker inspect -f '{{json .Config.Labels}}' zkoesters/mhserveremu:1
+docker inspect -f '{{json .Config.Labels}}' zkoesters/mhserveremu:2
 ```
 
-The `1.0.3` and `1.0.3-alpine` tags are frozen at image version `1.0.0` and
-no longer receive updates. Move to `1` (or `1-alpine`).
+The `1.0.3` and `1.0.3-alpine` tags are frozen and no longer receive updates.
+Image `2.0.0` is the same build; move to `2` (or `2-alpine`).
 
 Images for MHServerEmu `1.0.0`, `1.0.1`, `1.0.1-fork.2`, and `integration-master`
 are no longer built. Existing tags remain on Docker Hub but receive no updates.
@@ -205,15 +207,15 @@ removed in a future major release. Some examples:
 The full list is the `ALIASES` table in
 [`mhserveremu-config`](mhserveremu-config).
 
-## Migration: `1.0.3` tag -> `1`
+## Migration: `1.0.3` tag -> `2`
 
 The image now has its own version (see [Versioning](#versioning)). Image
-`1.0.0` is the same build as the last `1.0.3` image, so nothing else changes.
+`2.0.0` is the same build as the last `1.0.3` image, so nothing else changes.
 
-1. Replace `zkoesters/mhserveremu:1.0.3` with `zkoesters/mhserveremu:1` (and
-   `1.0.3-alpine` with `1-alpine`).
+1. Replace `zkoesters/mhserveremu:1.0.3` with `zkoesters/mhserveremu:2` (and
+   `1.0.3-alpine` with `2-alpine`).
 2. If you run a client other than 1.52.0.1700, use its suffix instead, for
-   example `1-v48`.
+   example `2-v48`.
 
 ## Migration: `MHSE__` configuration
 
