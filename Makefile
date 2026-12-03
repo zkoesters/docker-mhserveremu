@@ -101,6 +101,9 @@ $(foreach version,$(VERSIONS),$(eval $(call build-version,$(version))))
 unit-test:
 	bash test/unit/run.sh && bash test/unit/scripts.sh
 
+game-data-test:
+	DOCKER=$(DOCKER) bash test/build/game-data.sh
+
 unit-test-containers:
 	DOCKER=$(DOCKER) bash test/unit/run-in-containers.sh
 
@@ -122,6 +125,6 @@ endif
 endef
 $(foreach version,$(VERSIONS),$(eval $(call test-version,$(version))))
 
-.PHONY: build all test-prepare test unit-test unit-test-containers \
+.PHONY: build all test-prepare test unit-test unit-test-containers game-data-test \
 		$(foreach version,$(VERSIONS),build-$(version)) \
 		$(foreach version,$(VERSIONS),test-$(version)) \

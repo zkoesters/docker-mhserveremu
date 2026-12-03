@@ -4,6 +4,7 @@
 #   MHSERVEREMU_REPOSITORY - upstream MHServerEmu git repository
 #   MHSERVEREMU_REF        - git ref to fetch when MHSERVEREMU_COMMIT is empty
 #   MHSERVEREMU_COMMIT     - immutable git commit to fetch and verify
+#   MHSERVEREMU_CLIENT     - game client to build for (default: 1.52.0.1700; see scripts/clients.sh)
 #   SQLITE_INTEROP_VERSION         - System.Data.SQLite source version (default: 1.0.119.0)
 #   SQLITE_SOURCE_ARCHIVE_SHA256   - SHA256 for sqlite source archive
 #   APP_UID             - runtime user/group ID (default: 1654)
@@ -14,6 +15,28 @@
 
 ARG DOTNET_SDK_TAG=10.0.404-noble
 ARG DOTNET_RUNTIME_TAG=10.0.15-noble
+
+# Verify the selected client's game data against game-data.sha256 before
+# anything uses it, so data from the wrong client or a bad download fails the
+# build instead of the server at startup.
+FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_TAG} AS game-data
+
+ARG MHSERVEREMU_CLIENT=1.52.0.1700
+
+WORKDIR /game-data
+
+COPY game-data.sha256 ./
+COPY game-data/${MHSERVEREMU_CLIENT}/ ./${MHSERVEREMU_CLIENT}/
+
+RUN set -eux \
+    && { grep -F "  ${MHSERVEREMU_CLIENT}/" game-data.sha256 > expected.sha256 || true; } \
+    && count="$(wc -l < expected.sha256)" \
+    && if [ "$count" -ne 2 ]; then \
+        echo "Error: expected 2 checksums for ${MHSERVEREMU_CLIENT} in game-data.sha256, found ${count}" >&2; \
+        exit 1; \
+    fi \
+    && sha256sum -c expected.sha256 \
+    && rm game-data.sha256 expected.sha256
 
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_TAG} AS sqlinterop-build
 

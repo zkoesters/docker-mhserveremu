@@ -106,7 +106,7 @@ table in `mhserveremu-config`).
 
 ### Dockerfiles
 
-- Use multi-stage builds. Stage names: `sqlinterop-build`, `build-stage`, final (unnamed).
+- Use multi-stage builds. Stage names: `game-data`, `sqlinterop-build`, `build-stage`, final (unnamed).
 - `RUN` instructions use `set -eux` and chain commands with `&&`.
 - `apt-get install` always includes `--no-install-recommends`; follow with
   `rm -rf /var/lib/apt/lists/*` in the same layer.
