@@ -124,6 +124,69 @@ test_no_subcommand() {
     assert_exit 2
 }
 
+# ── resolve-upstream-commit.sh ─────────────────────────────────────────────
+
+RESOLVE="$REPO_ROOT/scripts/resolve-upstream-commit.sh"
+REPO_URL=https://example.invalid/MHServerEmu.git
+SHA_A=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+SHA_B=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+# stub_git LS_REMOTE_OUTPUT — a fake git that prints the given ls-remote
+# output (tab-separated, like git) and records its arguments.
+stub_git() {
+    printf '%b' "$1" > "$TMP/ls-remote.out"
+    cat > "$TMP/git" <<EOF
+#!/usr/bin/env bash
+printf '%s\n' "\$*" > "$TMP/git.args"
+cat "$TMP/ls-remote.out"
+EOF
+    chmod +x "$TMP/git"
+}
+
+test_resolve_annotated_tag() {
+    stub_git "$SHA_A\trefs/tags/1.0.3\n$SHA_B\trefs/tags/1.0.3^{}\n"
+    run GIT="$TMP/git" -- "$RESOLVE" "$REPO_URL" 1.0.3
+    assert_exit 0
+    assert_stdout "$SHA_B"
+    grep -qF "ls-remote $REPO_URL refs/tags/1.0.3^{} refs/tags/1.0.3 refs/heads/1.0.3" "$TMP/git.args" \
+        || fail "unexpected git args: $(cat "$TMP/git.args")"
+}
+
+test_resolve_lightweight_tag() {
+    stub_git "$SHA_A\trefs/tags/1.0.3\n"
+    run GIT="$TMP/git" -- "$RESOLVE" "$REPO_URL" 1.0.3
+    assert_exit 0
+    assert_stdout "$SHA_A"
+}
+
+test_resolve_branch() {
+    stub_git "$SHA_A\trefs/heads/dev\n"
+    run GIT="$TMP/git" -- "$RESOLVE" "$REPO_URL" dev
+    assert_exit 0
+    assert_stdout "$SHA_A"
+}
+
+test_resolve_tag_preferred_over_branch() {
+    stub_git "$SHA_A\trefs/heads/1.0.3\n$SHA_B\trefs/tags/1.0.3\n"
+    run GIT="$TMP/git" -- "$RESOLVE" "$REPO_URL" 1.0.3
+    assert_exit 0
+    assert_stdout "$SHA_B"
+}
+
+test_resolve_missing() {
+    stub_git ""
+    run GIT="$TMP/git" -- "$RESOLVE" "$REPO_URL" nope
+    assert_exit 1
+    assert_stderr_contains "could not resolve nope in $REPO_URL"
+}
+
+test_resolve_non_hex_rejected() {
+    stub_git "not-a-sha\trefs/heads/dev\n"
+    run GIT="$TMP/git" -- "$RESOLVE" "$REPO_URL" dev
+    assert_exit 1
+    assert_stderr_contains 'could not resolve dev'
+}
+
 # ── Runner ─────────────────────────────────────────────────────────────────
 
 passed=0
