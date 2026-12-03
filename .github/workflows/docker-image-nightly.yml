@@ -25,6 +25,8 @@ jobs:
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Resolve upstream dev commit
         id: matrix
         env:
@@ -32,16 +34,12 @@ jobs:
           REF: dev
         run: |
           set -Eeuo pipefail
-          commit="$(git ls-remote --exit-code "$REPOSITORY" "refs/heads/$REF" | cut -f1)"
-          if [[ ! "$commit" =~ ^[0-9a-f]{40}$ ]]; then
-            printf 'Error: could not resolve %s in %s\n' "$REF" "$REPOSITORY" >&2
-            exit 1
-          fi
+          commit="$(bash scripts/resolve-upstream-commit.sh "$REPOSITORY" "$REF")"
           printf 'Building %s at %s\n' "$REF" "$commit"
-          matrix="$(jq -cn --arg repository "$REPOSITORY" --arg ref "$REF" --arg commit "$commit" '[
-            {repository: $repository, ref: $ref, commit: $commit, tag: "nightly",        dockerfile: "Dockerfile"},
-            {repository: $repository, ref: $ref, commit: $commit, tag: "nightly-alpine", dockerfile: "Dockerfile.alpine"}
-          ]')"
+          # Nightlies are built for the primary client only.
+          matrix="$(bash scripts/clients.sh matrix primary | jq -c \
+            --arg repository "$REPOSITORY" --arg ref "$REF" --arg commit "$commit" \
+            'map(. + {repository: $repository, ref: $ref, commit: $commit})')"
           printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
 
   build:
@@ -55,6 +53,7 @@ jobs:
       id-token: write
     with:
       matrix: ${{ needs.resolve.outputs.matrix }}
+      tag-mode: nightly
     secrets:
       RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}

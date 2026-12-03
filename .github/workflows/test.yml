@@ -22,7 +22,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
           # Files that affect the built image or the image tests.
-          IMAGE_PATHS: '^(Dockerfile|Dockerfile\.alpine|docker-entrypoint\.sh|start-server|mhserveremu-config|Makefile)$|^(config|scripts|test)/|^\.github/workflows/(docker-build-push|docker-image|docker-image-nightly|test)\.yml$'
+          IMAGE_PATHS: '^(Dockerfile|Dockerfile\.alpine|docker-entrypoint\.sh|start-server|mhserveremu-config|Makefile|game-data\.sha256)$|^(config|scripts|test)/|^\.github/workflows/(docker-build-push|docker-image-nightly|release|test)\.yml$'
         run: |
           if ! files="$(gh pr diff "$PR_NUMBER" --repo "$REPO" --name-only)"; then
             echo "::warning::Could not list changed files; running image tests."
@@ -62,6 +62,8 @@ jobs:
           failure-threshold: error
       - name: Config generator unit tests (mawk, busybox awk)
         run: make unit-test-containers
+      - name: Helper script and Makefile unit tests
+        run: bash test/unit/scripts.sh
       - name: EditorConfig check
         uses: editorconfig-checker/action-editorconfig-checker@51f63319f592f97930c73d9c46184d20bd206393 # v3.0.0
 
@@ -84,10 +86,13 @@ jobs:
         uses: AnimMouse/setup-rclone@26ef2133e09fd383329a1d4c1fbe6a71db1976c9 # v1.12.0
         with:
           rclone_config: ${{ secrets.RCLONE_CONFIG }}
-      - name: Download necessary files
-        run: |
-          rclone copy r2:private-dependencies/Calligraphy.sip ${{ github.workspace }}
-          rclone copy r2:private-dependencies/mu_cdata.sip ${{ github.workspace }}
+      - name: Download game data
+        env:
+          # Primary client only; best-effort clients are built on release.
+          CLIENT: 1.52.0.1700
+        run: rclone copy "r2:private-dependencies/mhserveremu/game-data/$CLIENT" "game-data/$CLIENT"
+      - name: Game data stage tests
+        run: make game-data-test
       - name: Run tests
         run: make test-${{ matrix.version }}
 
