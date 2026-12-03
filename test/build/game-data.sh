@@ -29,7 +29,8 @@ fail() {
 make_context() {
     local ctx
     ctx="$(mktemp -d "$TMP/ctx.XXXXXX")"
-    mkdir -p "$ctx/game-data/$CLIENT"
+    mkdir -p "$ctx/game-data/$CLIENT" "$ctx/scripts"
+    cp "$REPO_ROOT/scripts/clients.sh" "$ctx/scripts/"
     head -c 1024 /dev/urandom > "$ctx/game-data/$CLIENT/Calligraphy.sip"
     head -c 1024 /dev/urandom > "$ctx/game-data/$CLIENT/mu_cdata.sip"
     (cd "$ctx/game-data" && sha256sum "$CLIENT/Calligraphy.sip" "$CLIENT/mu_cdata.sip") \
@@ -82,6 +83,32 @@ test_missing_file_fails() {
     ctx="$(make_context)"
     rm "$ctx/game-data/$CLIENT/mu_cdata.sip"
     expect_failure "$1" "$ctx" 'mu_cdata.sip'
+}
+
+test_unknown_client_lists_known_clients() {
+    local ctx
+    ctx="$(make_context)"
+    CLIENT=9.9.9 expect_failure "$1" "$ctx" "unknown client '9.9.9'; known clients: 1.52.0.1700 1.48.0.1712"
+}
+
+test_missing_client_directory_fails() {
+    local ctx
+    ctx="$(make_context)"
+    rm -r "$ctx/game-data/$CLIENT"
+    mkdir -p "$ctx/game-data/other"
+    expect_failure "$1" "$ctx" "no game data for $CLIENT in game-data/$CLIENT"
+}
+
+test_unlisted_file_not_shipped() {
+    local ctx
+    ctx="$(make_context)"
+    printf 'stray' > "$ctx/game-data/$CLIENT/extra.txt"
+    expect_success "$1" "$ctx"
+    "$DOCKER" build -q --target game-data --build-arg "MHSERVEREMU_CLIENT=$CLIENT" \
+        -f "$REPO_ROOT/$1" "$ctx" > "$TMP/image-id" 2>>"$LOG" || fail "build failed"
+    local listing
+    listing="$("$DOCKER" run --rm --entrypoint ls "$(tail -1 "$TMP/image-id")" /verified-game-data)"
+    [ "$listing" = $'Calligraphy.sip\nmu_cdata.sip' ] || fail "unexpected verified files: $listing"
 }
 
 # ── Runner ─────────────────────────────────────────────────────────────────
