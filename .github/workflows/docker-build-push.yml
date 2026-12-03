@@ -3,9 +3,20 @@ on:
   workflow_call:
     inputs:
       matrix:
-        description: "JSON matrix of repository/ref/commit/tag/dockerfile entries"
+        description: >-
+          JSON array of build entries: repository, ref, commit, client, suffix,
+          dockerfile, best-effort (see scripts/clients.sh matrix)
         required: true
         type: string
+      tag-mode:
+        description: "release (semver tags from the pushed git tag) or nightly"
+        required: true
+        type: string
+      push:
+        description: "Push the images; false builds and tests only"
+        required: false
+        default: true
+        type: boolean
     secrets:
       RCLONE_CONFIG:
         required: true
@@ -16,10 +27,16 @@ on:
 
 env:
   IMAGE_NAME: zkoesters/mhserveremu
+  # Must use the repository name test/mhserveremu-config.sh registers tests for.
+  TEST_IMAGE: zkoesters/mhserveremu:ci-test
 
 jobs:
   docker:
+    name: ${{ matrix.client }}${{ matrix.suffix }}
     runs-on: ubuntu-latest
+    # Best-effort clients may fail without failing the run; their tags just
+    # don't move.
+    continue-on-error: ${{ matrix.best-effort }}
     permissions:
       actions: write
       contents: read
@@ -31,21 +48,30 @@ jobs:
       matrix:
         include: ${{ fromJson(inputs.matrix) }}
     steps:
+      - name: Check tag mode
+        env:
+          TAG_MODE: ${{ inputs.tag-mode }}
+        run: |
+          case "$TAG_MODE" in
+            release|nightly) ;;
+            *) printf 'Error: unknown tag-mode %s\n' "$TAG_MODE" >&2; exit 1 ;;
+          esac
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up rclone
         uses: AnimMouse/setup-rclone@26ef2133e09fd383329a1d4c1fbe6a71db1976c9 # v1.12.0
         with:
           rclone_config: ${{ secrets.RCLONE_CONFIG }}
-      - name: Download necessary files
-        run: |
-          rclone copy r2:private-dependencies/Calligraphy.sip ${{ github.workspace }}
-          rclone copy r2:private-dependencies/mu_cdata.sip ${{ github.workspace }}
+      - name: Download game data
+        env:
+          CLIENT: ${{ matrix.client }}
+        run: rclone copy "r2:private-dependencies/mhserveremu/game-data/$CLIENT" "game-data/$CLIENT"
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Login to Docker Hub
+        if: inputs.push
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -55,10 +81,35 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.IMAGE_NAME }}
+          flavor: |
+            latest=false
+            suffix=${{ matrix.suffix }}
+          tags: |
+            type=semver,pattern={{version}},enable=${{ inputs.tag-mode == 'release' }}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ inputs.tag-mode == 'release' }}
+            type=semver,pattern={{major}},enable=${{ inputs.tag-mode == 'release' }}
+            type=raw,value=nightly,enable=${{ inputs.tag-mode == 'nightly' }}
           labels: |
             org.opencontainers.image.source=${{ matrix.repository }}
             org.opencontainers.image.revision=${{ matrix.commit }}
             io.mhserveremu.portal.ref=${{ matrix.ref }}
+            io.mhserveremu.client=${{ matrix.client }}
+      - name: Build test image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          build-args: |
+            MHSERVEREMU_REPOSITORY=${{ matrix.repository }}
+            MHSERVEREMU_REF=${{ matrix.ref }}
+            MHSERVEREMU_COMMIT=${{ matrix.commit }}
+            MHSERVEREMU_CLIENT=${{ matrix.client }}
+          platforms: linux/amd64
+          cache-from: type=gha,scope=mhserveremu-${{ inputs.tag-mode }}-${{ matrix.client }}-${{ matrix.dockerfile }}
+          load: true
+          tags: ${{ env.TEST_IMAGE }}
+      - name: Test image
+        run: make test-image IMAGE="$TEST_IMAGE"
       - name: Build and push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -68,12 +119,13 @@ jobs:
             MHSERVEREMU_REPOSITORY=${{ matrix.repository }}
             MHSERVEREMU_REF=${{ matrix.ref }}
             MHSERVEREMU_COMMIT=${{ matrix.commit }}
+            MHSERVEREMU_CLIENT=${{ matrix.client }}
           platforms: linux/amd64,linux/arm64
-          cache-from: type=gha,scope=mhserveremu-${{ matrix.tag }}-${{ matrix.dockerfile }}
-          cache-to: type=gha,mode=max,scope=mhserveremu-${{ matrix.tag }}-${{ matrix.dockerfile }}
+          cache-from: type=gha,scope=mhserveremu-${{ inputs.tag-mode }}-${{ matrix.client }}-${{ matrix.dockerfile }}
+          cache-to: type=gha,mode=max,scope=mhserveremu-${{ inputs.tag-mode }}-${{ matrix.client }}-${{ matrix.dockerfile }}
           annotations: ${{ steps.meta.outputs.annotations }}
           labels: ${{ steps.meta.outputs.labels }}
           sbom: true
           provenance: mode=max
-          push: true
-          tags: ${{ env.IMAGE_NAME }}:${{ matrix.tag }}
+          push: ${{ inputs.push }}
+          tags: ${{ steps.meta.outputs.tags }}
