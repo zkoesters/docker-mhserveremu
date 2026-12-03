@@ -58,13 +58,16 @@ land in a new major version that users opt into.
 - **`docker-build-push.yml`** accepts a list of tags (or metadata-action tag
   rules) instead of a single `tag` string, so one build pushes all aliases.
 - **Rollout.**
-  1. Tag current `main` (deprecated names still work) as `v1.0.0`.
+  1. Tag current `main` (deprecated names still work) as `v2.0.0`. Image
+     versions start at 2 because Docker Hub already holds `1.0.0`, `1.0.1`
+     and `1.0.3` tags naming upstream versions; the Release workflow refuses
+     tags below `v2.0.0`. (Changed after review; originally `v1.0.0`.)
   2. Freeze `1.0.3` / `1.0.3-alpine` at that build; they're never pushed
-     again. README notes they're frozen and points to `1`.
-  3. Removing deprecated settings ships later as `v2.0.0`.
-- **Docs.** README tag table and "recommended version" use `1` /
-  `1-alpine` and include a short versioning policy (what major/minor/patch
-  mean, deprecate-then-remove). Compose, Kubernetes and Helm examples use `1`.
+     again. README notes they're frozen and points to `2`.
+  3. Removing deprecated settings ships later as `v3.0.0`.
+- **Docs.** README tag table and "recommended version" use `2` /
+  `2-alpine` and include a short versioning policy (what major/minor/patch
+  mean, deprecate-then-remove). Compose, Kubernetes and Helm examples use `2`.
   `CHANGELOG.md` gets versioned sections (`[1.0.0]`) with compare links.
   `AGENTS.md` and `CONTRIBUTING.md` document how to cut a release.
 

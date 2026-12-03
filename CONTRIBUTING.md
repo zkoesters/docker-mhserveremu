@@ -128,7 +128,8 @@ Images are published only from git tags. To release:
 
 1. Pick the version (see README, "Versioning"): major for changes users may
    have to act on, minor for features or a new upstream release, patch for
-   fixes.
+   fixes. The Release workflow refuses versions below `v2.0.0`, which would
+   overwrite the old upstream-version tags.
 2. Optional: run the **Release** workflow from the Actions tab ("Run
    workflow"). It builds and tests every client without pushing.
 3. In `CHANGELOG.md`, rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, add a
@@ -142,8 +143,10 @@ Images are published only from git tags. To release:
    git push origin vX.Y.Z
    ```
 
-The Release workflow then publishes `X.Y.Z`, `X.Y` and `X` for every client.
-Best-effort clients that fail don't fail the run; check their jobs.
+The Release workflow then tests every image and publishes `X.Y.Z`, `X.Y` and
+`X` for every client. If a primary (1.52.0.1700) image fails its tests, nothing
+is published. Best-effort clients that fail don't fail the run and keep their
+previous tags; check their jobs.
 
 ## Upstream releases
 
@@ -151,7 +154,7 @@ Renovate watches [MHServerEmu releases](https://github.com/Crypto137/MHServerEmu
 and opens a `feat: update MHServerEmu to vX.Y.Z` PR (labelled `upstream-release`)
 that moves every pinned version to the new release: Dockerfiles, the Release
 workflow's `REF`, the PR test matrix, `Makefile`, `README.md` and contributor
-docs. Deploy examples use the image version (`1`), not the upstream one. The
+docs. Deploy examples use the image version (`2`), not the upstream one. The
 patterns live in the "Track upstream MHServerEmu releases" custom manager in
 `renovate.json`. If you pin the version somewhere new, add a pattern there.
 

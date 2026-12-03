@@ -9,7 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Image versions independent of MHServerEmu: releases publish `X.Y.Z`, `X.Y`
-  and `X` tags (and `-alpine`), starting with `1.0.0`. See README,
+  and `X` tags (and `-alpine`), starting with `2.0.0` so they never collide
+  with the older upstream-version tags. See README,
   "Versioning".
 - Images for the 1.48.0.1712 (`-v48`), 1.53.0.203 (`-v53`) and PS4 1.4.0.26
   (`-ps4`) game clients, built on a best-effort basis with each release.
@@ -34,8 +35,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The `1.0.3` and `1.0.3-alpine` tags are frozen at image version `1.0.0`;
-  use `1` and `1-alpine` instead. Pushes to `main` no longer update any
+- The `1.0.3` and `1.0.3-alpine` tags are frozen; image `2.0.0` is the same
+  build. Use `2` and `2-alpine` instead. Pushes to `main` no longer update any
   stable tag.
 - Images now build and run on .NET 10, as required by upstream 1.0.3.
 - Default image base changed from Debian `bookworm` to Ubuntu 24.04 (`noble`),
