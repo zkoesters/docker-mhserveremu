@@ -132,7 +132,7 @@ verify_output_architecture() {
     command -v objdump >/dev/null 2>&1 || die "objdump is required for architecture verification"
 
     details="$(objdump -f "$dll_path" 2>/dev/null || true)"
-    printf '%s\n' "$details" | grep -qi "$expected_token" || {
+    grep -qi "$expected_token" <<<"$details" || {
         die "Unexpected SQLite.Interop.dll architecture for TARGETARCH=$target_arch"
     }
 }
