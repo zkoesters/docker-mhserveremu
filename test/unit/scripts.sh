@@ -187,6 +187,44 @@ test_resolve_non_hex_rejected() {
     assert_stderr_contains 'could not resolve dev'
 }
 
+# ── Makefile CLIENT handling (dry runs) ────────────────────────────────────
+
+# run_make ARG ... — `make -n` in the repo root; sets STATUS, OUT, ERR.
+run_make() {
+    STATUS=0
+    make --no-print-directory -n -C "$REPO_ROOT" "$@" >"$OUT" 2>"$ERR" || STATUS=$?
+}
+
+test_make_client_tags_and_build_arg() {
+    run_make build VERSION=1.0.3 CLIENT=1.48.0.1712
+    assert_exit 0
+    grep -qF -- '-t zkoesters/mhserveremu:1.0.3-v48 ' "$OUT" || fail "missing 1.0.3-v48 tag"
+    grep -qF -- '-t zkoesters/mhserveremu:1.0.3-v48-alpine ' "$OUT" || fail "missing 1.0.3-v48-alpine tag"
+    [ "$(grep -c -- '--build-arg MHSERVEREMU_CLIENT=1.48.0.1712' "$OUT")" -eq 2 ] \
+        || fail "expected MHSERVEREMU_CLIENT build arg on both builds"
+}
+
+test_make_default_client_unsuffixed() {
+    run_make build VERSION=1.0.3 VARIANT=default
+    assert_exit 0
+    grep -qF -- '--build-arg MHSERVEREMU_CLIENT=1.52.0.1700' "$OUT" || fail "missing default client build arg"
+    grep -qF -- '-t zkoesters/mhserveremu:1.0.3 ' "$OUT" || fail "missing unsuffixed tag"
+}
+
+test_make_unknown_client() {
+    run_make build VERSION=1.0.3 CLIENT=bogus
+    [ "$STATUS" -ne 0 ] || fail "expected make to fail"
+    assert_stderr_contains "Unknown CLIENT 'bogus'"
+    assert_stderr_contains 'known clients: 1.52.0.1700'
+}
+
+test_make_test_image_target() {
+    run_make test-image IMAGE=zkoesters/mhserveremu:ci-test
+    assert_exit 0
+    grep -qF 'test/mhserveremu-config.sh zkoesters/mhserveremu:ci-test' "$OUT" || fail "test-image did not target IMAGE"
+    if grep -qF 'docker build' "$OUT"; then fail "test-image must not build"; fi
+}
+
 # ── Runner ─────────────────────────────────────────────────────────────────
 
 passed=0
