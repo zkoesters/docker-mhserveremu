@@ -2,23 +2,69 @@
 
 The `zkoesters/mhserveremu` image provides tags for running [MHServerEmu](https://github.com/Crypto137/MHServerEmu).
 
-# Versions (2026-11-30)
+# Versions (2026-12-03)
 
-Recommended version for the new users: `zkoesters/mhserveremu:1.0.3`
+Recommended tag for new users: `zkoesters/mhserveremu:2`
 
 ### Ubuntu based:
 
 | DockerHub image | Dockerfile | OS | dotnet | MHServerEmu |
 |-----------------|------------|----|--------|-------------|
-| [zkoesters/mhserveremu:1.0.3](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.3) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | 1.0.3 |
+| [zkoesters/mhserveremu:2](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=2) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | 1.0.3 |
 | [zkoesters/mhserveremu:nightly](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | dev |
 
 ### Alpine based:
 
 | DockerHub image | Dockerfile | OS | dotnet | MHServerEmu |
 |-----------------|------------|----|--------|-------------|
-| [zkoesters/mhserveremu:1.0.3-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.3-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | 1.0.3 |
+| [zkoesters/mhserveremu:2-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=2-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | 1.0.3 |
 | [zkoesters/mhserveremu:nightly-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | dev |
+
+### Game clients
+
+Each image is built for one game client. The default tags above are for
+1.52.0.1700; other clients add a suffix before `-alpine`, for example
+`zkoesters/mhserveremu:2-v48` or `zkoesters/mhserveremu:2-v48-alpine`.
+
+| Client | Tag suffix | Support |
+|--------|------------|---------|
+| 1.52.0.1700 | *(none)* | Primary: nightly builds, every release |
+| 1.48.0.1712 | `-v48` | Best-effort |
+| 1.53.0.203 | `-v53` | Best-effort |
+| 1.4.0.26 (PS4) | `-ps4` | Best-effort |
+
+Best-effort clients are built only for releases, not nightly. If one fails to
+build in a release, that release ships without it and its tags stay on the
+previous release. Support may be dropped if upstream stops supporting a client.
+
+### Versioning
+
+Image versions are independent of MHServerEmu versions. They start at
+`2.0.0`, because the older tags `0.4.0` to `1.0.3` named MHServerEmu versions.
+Each release publishes `X.Y.Z`, `X.Y` and `X` (plus the client and `-alpine`
+suffixes):
+
+- **Major** (`X`): a change you may have to act on, such as a removed setting,
+  a changed default, or a changed path or volume. Pin the major version
+  (`zkoesters/mhserveremu:2`) to receive everything else automatically.
+- **Minor** (`Y`): new features, or a new MHServerEmu release that needs no
+  action from you.
+- **Patch** (`Z`): fixes and base image or dependency updates.
+
+Settings are deprecated (with a warning at startup) in a minor release before
+they are removed in the next major release. Release notes are in
+[CHANGELOG.md](CHANGELOG.md).
+
+To see what an image contains, read its labels: `io.mhserveremu.portal.ref`
+is the MHServerEmu version, `org.opencontainers.image.revision` the upstream
+commit, and `io.mhserveremu.client` the game client.
+
+```bash
+docker inspect -f '{{json .Config.Labels}}' zkoesters/mhserveremu:2
+```
+
+The `1.0.3` and `1.0.3-alpine` tags are frozen and no longer receive updates.
+Image `2.0.0` is the same build; move to `2` (or `2-alpine`).
 
 Images for MHServerEmu `1.0.0`, `1.0.1`, `1.0.1-fork.2`, and `integration-master`
 are no longer built. Existing tags remain on Docker Hub but receive no updates.
@@ -160,6 +206,16 @@ removed in a future major release. Some examples:
 
 The full list is the `ALIASES` table in
 [`mhserveremu-config`](mhserveremu-config).
+
+## Migration: `1.0.3` tag -> `2`
+
+The image now has its own version (see [Versioning](#versioning)). Image
+`2.0.0` is the same build as the last `1.0.3` image, so nothing else changes.
+
+1. Replace `zkoesters/mhserveremu:1.0.3` with `zkoesters/mhserveremu:2` (and
+   `1.0.3-alpine` with `2-alpine`).
+2. If you run a client other than 1.52.0.1700, use its suffix instead, for
+   example `2-v48`.
 
 ## Migration: `MHSE__` configuration
 

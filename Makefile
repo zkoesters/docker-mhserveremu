@@ -8,11 +8,15 @@
 #   make unit-test-containers               Unit tests under mawk and busybox awk.
 #   make build VERSION=1.0.3                Build a specific version (default + alpine).
 #   make build VERSION=1.0.3 VARIANT=alpine Build only the alpine variant.
+#   make build CLIENT=1.48.0.1712           Build for another game client
+#                                           (clients: scripts/clients.sh).
+#   make test-image IMAGE=<ref>             Test an existing image, no build.
 #
 # Dependencies:
 #   - Docker (with Buildx)
 #   - Git
-#   - Game data files: Calligraphy.sip & mu_cdata.sip in the repo root
+#   - Game data for the client in game-data/<client>/ (Calligraphy.sip,
+#     mu_cdata.sip), matching game-data.sha256
 #   - docker-library/official-images test framework (auto-cloned on first test)
 
 REPO_NAME  ?= zkoesters
@@ -20,6 +24,13 @@ IMAGE_NAME ?= mhserveremu
 MHSERVEREMU_REPOSITORY ?= https://github.com/Crypto137/MHServerEmu.git
 MHSERVEREMU_REF ?= $(call branch,$(VERSION))
 MHSERVEREMU_COMMIT ?=
+
+# Game client to build for; its tag suffix comes from scripts/clients.sh.
+CLIENT ?= 1.52.0.1700
+CLIENT_SUFFIX := $(shell bash scripts/clients.sh field '$(CLIENT)' suffix 2>&1 || printf 'CLIENT_ERROR')
+ifneq (,$(findstring CLIENT_ERROR,$(CLIENT_SUFFIX)))
+$(error Unknown CLIENT '$(CLIENT)': $(subst CLIENT_ERROR,,$(CLIENT_SUFFIX)))
+endif
 
 LATEST_VERSION=1.0.3
 do_default=true
@@ -82,24 +93,29 @@ ifeq ($(do_default),true)
 		--build-arg MHSERVEREMU_REPOSITORY=$(call repository,$1) \
 		--build-arg MHSERVEREMU_REF=$(or $(MHSERVEREMU_REF),$(call branch,$1)) \
 		--build-arg MHSERVEREMU_COMMIT=$(MHSERVEREMU_COMMIT) \
-		-t $(REPO_NAME)/$(IMAGE_NAME):$(shell echo $1) \
+		--build-arg MHSERVEREMU_CLIENT=$(CLIENT) \
+		-t $(REPO_NAME)/$(IMAGE_NAME):$1$(CLIENT_SUFFIX) \
 		-f Dockerfile .
-	$(DOCKER) images $(REPO_NAME)/$(IMAGE_NAME):$(shell echo $1)
+	$(DOCKER) images $(REPO_NAME)/$(IMAGE_NAME):$1$(CLIENT_SUFFIX)
 endif
 ifeq ($(do_alpine),true)
 	$(DOCKER) build --pull --no-cache \
 		--build-arg MHSERVEREMU_REPOSITORY=$(call repository,$1) \
 		--build-arg MHSERVEREMU_REF=$(or $(MHSERVEREMU_REF),$(call branch,$1)) \
 		--build-arg MHSERVEREMU_COMMIT=$(MHSERVEREMU_COMMIT) \
-		-t $(REPO_NAME)/$(IMAGE_NAME):$(shell echo $1)-alpine \
+		--build-arg MHSERVEREMU_CLIENT=$(CLIENT) \
+		-t $(REPO_NAME)/$(IMAGE_NAME):$1$(CLIENT_SUFFIX)-alpine \
 		-f Dockerfile.alpine .
-	$(DOCKER) images $(REPO_NAME)/$(IMAGE_NAME):$(shell echo $1)-alpine
+	$(DOCKER) images $(REPO_NAME)/$(IMAGE_NAME):$1$(CLIENT_SUFFIX)-alpine
 endif
 endef
 $(foreach version,$(VERSIONS),$(eval $(call build-version,$(version))))
 
 unit-test:
-	bash test/unit/run.sh
+	bash test/unit/run.sh && bash test/unit/scripts.sh
+
+game-data-test:
+	DOCKER=$(DOCKER) bash test/build/game-data.sh
 
 unit-test-containers:
 	DOCKER=$(DOCKER) bash test/unit/run-in-containers.sh
@@ -109,19 +125,28 @@ ifeq ("$(wildcard $(OFFIMG_LOCAL_CLONE))","")
 	$(GIT) clone $(OFFIMG_REPO_URL) $(OFFIMG_LOCAL_CLONE)
 endif
 
+# Run the official-images test suite against an image.
+run-image-tests = $(OFFIMG_LOCAL_CLONE)/test/run.sh -c $(OFFIMG_LOCAL_CLONE)/test/config.sh -c test/mhserveremu-config.sh $(1)
+
+test-image: test-prepare
+ifndef IMAGE
+	$(error test-image needs IMAGE=<image reference>)
+endif
+	$(call run-image-tests,$(IMAGE))
+
 test: $(foreach version,$(VERSIONS),test-$(version))
 
 define test-version
 test-$1: test-prepare build-$1
 ifeq ($(do_default),true)
-	$(OFFIMG_LOCAL_CLONE)/test/run.sh -c $(OFFIMG_LOCAL_CLONE)/test/config.sh -c test/mhserveremu-config.sh $(REPO_NAME)/$(IMAGE_NAME):$1
+	$(call run-image-tests,$(REPO_NAME)/$(IMAGE_NAME):$1$(CLIENT_SUFFIX))
 endif
 ifeq ($(do_alpine),true)
-	$(OFFIMG_LOCAL_CLONE)/test/run.sh -c $(OFFIMG_LOCAL_CLONE)/test/config.sh -c test/mhserveremu-config.sh $(REPO_NAME)/$(IMAGE_NAME):$1-alpine
+	$(call run-image-tests,$(REPO_NAME)/$(IMAGE_NAME):$1$(CLIENT_SUFFIX)-alpine)
 endif
 endef
 $(foreach version,$(VERSIONS),$(eval $(call test-version,$(version))))
 
-.PHONY: build all test-prepare test unit-test unit-test-containers \
+.PHONY: build all test-prepare test test-image unit-test unit-test-containers game-data-test \
 		$(foreach version,$(VERSIONS),build-$(version)) \
 		$(foreach version,$(VERSIONS),test-$(version)) \

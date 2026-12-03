@@ -8,9 +8,12 @@ for building, testing, and submitting changes.
 - Docker (with Buildx)
 - GNU Make
 - Git
-- Two game data files in the repo root: `Calligraphy.sip` and `mu_cdata.sip`
-  (not included in the repository; see the upstream
-  [MHServerEmu](https://github.com/Crypto137/MHServerEmu) project for details)
+- Game data for each client you build, in `game-data/<client>/`
+  (`Calligraphy.sip` and `mu_cdata.sip`, from that client's `Data/Game`
+  directory). They're not in the repository; maintainers can fetch them with
+  `rclone copy r2:private-dependencies/mhserveremu/game-data game-data`.
+  Builds check them against `game-data.sha256`, so files from the wrong client
+  fail the build.
 
 ## Building
 
@@ -23,11 +26,20 @@ make build VERSION=1.0.3
 
 # Build only the alpine variant
 make build VERSION=1.0.3 VARIANT=alpine
+
+# Build for another game client (default: 1.52.0.1700)
+make build VERSION=1.0.3 CLIENT=1.48.0.1712
 ```
 
 The build uses two consolidated Dockerfiles at the repo root (`Dockerfile` for
 Ubuntu, `Dockerfile.alpine` for Alpine). Build args `MHSERVEREMU_REF` and
-`MHSERVEREMU_VERSION` are set automatically by the Makefile.
+`MHSERVEREMU_CLIENT` are set automatically by the Makefile.
+
+Game clients are defined only in `scripts/clients.sh` (client, upstream build
+configuration, tag suffix, support level). The Dockerfiles, Makefile and CI
+matrices all read it. To add a client, add a row there, add its game data
+hashes to `game-data.sha256`, and upload its files to
+`r2:private-dependencies/mhserveremu/game-data/<client>/`.
 
 ### SQLInterop build pipeline
 
@@ -110,12 +122,39 @@ changes to this repo, including settings that upstream adds later.
   add rows to it.
 - Changes to `mhserveremu-config` need a test in `test/unit/run.sh`.
 
+## Releasing
+
+Images are published only from git tags. To release:
+
+1. Pick the version (see README, "Versioning"): major for changes users may
+   have to act on, minor for features or a new upstream release, patch for
+   fixes. The Release workflow refuses versions below `v2.0.0`, which would
+   overwrite the old upstream-version tags.
+2. Optional: run the **Release** workflow from the Actions tab ("Run
+   workflow"). It builds and tests every client without pushing.
+3. In `CHANGELOG.md`, rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, add a
+   new empty `[Unreleased]` section, and add the compare link
+   (`[X.Y.Z]: https://github.com/zkoesters/docker-mhserveremu/compare/vA.B.C...vX.Y.Z`).
+   Merge that change to `main`.
+4. Tag and push:
+
+   ```bash
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+The Release workflow then tests every image and publishes `X.Y.Z`, `X.Y` and
+`X` for every client. If a primary (1.52.0.1700) image fails its tests, nothing
+is published. Best-effort clients that fail don't fail the run and keep their
+previous tags; check their jobs.
+
 ## Upstream releases
 
 Renovate watches [MHServerEmu releases](https://github.com/Crypto137/MHServerEmu/releases)
 and opens a `feat: update MHServerEmu to vX.Y.Z` PR (labelled `upstream-release`)
-that moves every pinned version to the new release: Dockerfiles, workflow
-matrices, `Makefile`, `README.md`, contributor docs and deploy examples. The
+that moves every pinned version to the new release: Dockerfiles, the Release
+workflow's `REF`, the PR test matrix, `Makefile`, `README.md` and contributor
+docs. Deploy examples use the image version (`2`), not the upstream one. The
 patterns live in the "Track upstream MHServerEmu releases" custom manager in
 `renovate.json`. If you pin the version somewhere new, add a pattern there.
 
@@ -125,6 +164,8 @@ Renovate only changes version strings. Before merging the PR:
 2. Read the upstream release notes and update the Dockerfiles or
    `config/image-defaults.ini` if the release needs it.
 3. Add a README migration section if users have to do anything to upgrade.
+4. The next release is a minor version if users don't have to do anything,
+   otherwise a major version.
 
 ## Project structure
 
@@ -136,6 +177,8 @@ Renovate only changes version strings. Before merging the PR:
 ├── mhserveremu-config      # Generates Config.ini from upstream defaults, INI layers and env
 ├── start-server            # Simple exec wrapper for MHServerEmu
 ├── Makefile                # Build and test automation (ALL_VERSIONS lists supported versions)
+├── game-data.sha256        # Checksums of each client's game data
+├── scripts/                # Build helpers; clients.sh defines the game clients
 ├── config/                 # image-defaults.ini: the image's changes to upstream defaults
 ├── deploy/                 # Docker Compose and Kubernetes deployment examples
 ├── test/                   # Test configuration and scripts

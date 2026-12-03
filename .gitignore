@@ -202,3 +202,4 @@ mu_cdata.sip
 /deploy/common/certs/server.crt
 /deploy/common/certs/server.key
 charts/
+/game-data/
