@@ -187,6 +187,75 @@ test_resolve_non_hex_rejected() {
     assert_stderr_contains 'could not resolve dev'
 }
 
+# ── check-release-tag.sh ───────────────────────────────────────────────────
+
+CHECK_TAG="$REPO_ROOT/scripts/check-release-tag.sh"
+
+test_release_tag_v2_accepted() {
+    run -- "$CHECK_TAG" v2.0.0
+    assert_exit 0
+    run -- "$CHECK_TAG" v12.3.45
+    assert_exit 0
+}
+
+test_release_tag_below_v2_rejected() {
+    run -- "$CHECK_TAG" v1.0.0
+    assert_exit 1
+    assert_stderr_contains 'v1.0.0 would overwrite legacy upstream-version tags; image versions start at v2.0.0'
+    run -- "$CHECK_TAG" v0.9.0
+    assert_exit 1
+}
+
+test_release_tag_malformed_rejected() {
+    run -- "$CHECK_TAG" v2.0
+    assert_exit 1
+    assert_stderr_contains "'v2.0' is not of the form vX.Y.Z"
+    run -- "$CHECK_TAG" v2.0.0-rc.1
+    assert_exit 1
+}
+
+# ── publish-gate.sh ────────────────────────────────────────────────────────
+
+GATE="$REPO_ROOT/scripts/publish-gate.sh"
+GATE_MATRIX='[{"client":"1.52.0.1700","suffix":"","best-effort":false},{"client":"1.52.0.1700","suffix":"-alpine","best-effort":false},{"client":"1.48.0.1712","suffix":"-v48","best-effort":true}]'
+
+# passed ID ... — marker directory where these images passed their tests.
+passed() {
+    rm -rf "$TMP/tested"
+    mkdir -p "$TMP/tested"
+    local id
+    for id in "$@"; do : > "$TMP/tested/$id"; done
+}
+
+test_gate_publishes_passed_image() {
+    passed 1.52.0.1700 1.52.0.1700-alpine 1.48.0.1712-v48
+    run -- "$GATE" "$GATE_MATRIX" "$TMP/tested" 1.48.0.1712-v48
+    assert_exit 0
+    assert_stdout 'publish=true'
+}
+
+test_gate_skips_failed_best_effort() {
+    passed 1.52.0.1700 1.52.0.1700-alpine
+    run -- "$GATE" "$GATE_MATRIX" "$TMP/tested" 1.48.0.1712-v48
+    assert_exit 0
+    assert_stdout 'publish=false'
+    assert_stderr_contains '1.48.0.1712-v48 failed its tests'
+}
+
+test_gate_blocks_everything_when_primary_failed() {
+    passed 1.52.0.1700 1.48.0.1712-v48
+    run -- "$GATE" "$GATE_MATRIX" "$TMP/tested" 1.48.0.1712-v48
+    assert_exit 1
+    assert_stderr_contains 'primary image 1.52.0.1700-alpine failed its tests'
+    run -- "$GATE" "$GATE_MATRIX" "$TMP/tested" 1.52.0.1700
+    assert_exit 1
+}
+
+test_gate_missing_marker_dir_blocks() {
+    run -- "$GATE" "$GATE_MATRIX" "$TMP/does-not-exist" 1.52.0.1700
+    assert_exit 1
+}
+
 # ── Makefile CLIENT handling (dry runs) ────────────────────────────────────
 
 # run_make ARG ... — `make -n` in the repo root; sets STATUS, OUT, ERR.

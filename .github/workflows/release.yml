@@ -1,7 +1,7 @@
 name: Release
 on:
-  # Pushing vX.Y.Z publishes X.Y.Z, X.Y and X for every client (see
-  # CONTRIBUTING.md, "Releasing").
+  # Pushing vX.Y.Z (X >= 2) publishes X.Y.Z, X.Y and X for every client
+  # (see CONTRIBUTING.md, "Releasing").
   push:
     tags: [ "v*.*.*" ]
   # Manual runs build and test every client without pushing anything.
@@ -16,6 +16,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check release tag
+        if: github.event_name == 'push'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: bash scripts/check-release-tag.sh "$TAG"
       - name: Build matrix
         id: matrix
         env:
