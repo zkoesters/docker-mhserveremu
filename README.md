@@ -10,15 +10,15 @@ Recommended version for the new users: `zkoesters/mhserveremu:1.0.3`
 
 | DockerHub image | Dockerfile | OS | dotnet | MHServerEmu |
 |-----------------|------------|----|--------|-------------|
-| [zkoesters/mhserveremu:1.0.3](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.3) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | 1.0.3 |
-| [zkoesters/mhserveremu:nightly](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | dev |
+| [zkoesters/mhserveremu:1.0.3](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.3) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.16 | 1.0.3 |
+| [zkoesters/mhserveremu:nightly](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.16 | dev |
 
 ### Alpine based:
 
 | DockerHub image | Dockerfile | OS | dotnet | MHServerEmu |
 |-----------------|------------|----|--------|-------------|
-| [zkoesters/mhserveremu:1.0.3-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.3-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | 1.0.3 |
-| [zkoesters/mhserveremu:nightly-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | dev |
+| [zkoesters/mhserveremu:1.0.3-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=1.0.3-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.16 | 1.0.3 |
+| [zkoesters/mhserveremu:nightly-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.16 | dev |
 
 Images for MHServerEmu `1.0.0`, `1.0.1`, `1.0.1-fork.2`, and `integration-master`
 are no longer built. Existing tags remain on Docker Hub but receive no updates.
