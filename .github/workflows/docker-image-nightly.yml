@@ -10,6 +10,8 @@ on:
       - "config/**"
       - "mhserveremu-config"
       - "Makefile"
+      - "game-data.sha256"
+      - "scripts/**"
   schedule:
     - cron: '15 7 * * *'
   workflow_dispatch:
