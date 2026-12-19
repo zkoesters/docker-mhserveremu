@@ -10,15 +10,15 @@ Recommended tag for new users: `zkoesters/mhserveremu:2`
 
 | DockerHub image | Dockerfile | OS | dotnet | MHServerEmu |
 |-----------------|------------|----|--------|-------------|
-| [zkoesters/mhserveremu:2](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=2) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | 1.0.3 |
-| [zkoesters/mhserveremu:nightly](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.15 | dev |
+| [zkoesters/mhserveremu:2](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=2) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.16 | 1.0.3 |
+| [zkoesters/mhserveremu:nightly](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly) | [Dockerfile](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile) | ubuntu:noble | 10.0.16 | dev |
 
 ### Alpine based:
 
 | DockerHub image | Dockerfile | OS | dotnet | MHServerEmu |
 |-----------------|------------|----|--------|-------------|
-| [zkoesters/mhserveremu:2-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=2-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | 1.0.3 |
-| [zkoesters/mhserveremu:nightly-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.15 | dev |
+| [zkoesters/mhserveremu:2-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=2-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.16 | 1.0.3 |
+| [zkoesters/mhserveremu:nightly-alpine](https://registry.hub.docker.com/r/zkoesters/mhserveremu/tags?page=1&name=nightly-alpine) | [Dockerfile.alpine](https://github.com/zkoesters/docker-mhserveremu/blob/main/Dockerfile.alpine) | alpine:3.24 | 10.0.16 | dev |
 
 ### Game clients
 
