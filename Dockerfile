@@ -8,13 +8,13 @@
 #   SQLITE_INTEROP_VERSION         - System.Data.SQLite source version (default: 1.0.119.0)
 #   SQLITE_SOURCE_ARCHIVE_SHA256   - SHA256 for sqlite source archive
 #   APP_UID             - runtime user/group ID (default: 1654)
-#   DOTNET_SDK_TAG      - .NET SDK image tag (default: 10.0.404-noble)
-#   DOTNET_RUNTIME_TAG  - .NET runtime image tag (default: 10.0.15-noble)
+#   DOTNET_SDK_TAG      - .NET SDK image tag (default: 10.0.405-noble)
+#   DOTNET_RUNTIME_TAG  - .NET runtime image tag (default: 10.0.16-noble)
 #
 # Multi-arch: supports linux/amd64 and linux/arm64 via TARGETARCH.
 
-ARG DOTNET_SDK_TAG=10.0.404-noble
-ARG DOTNET_RUNTIME_TAG=10.0.15-noble
+ARG DOTNET_SDK_TAG=10.0.405-noble
+ARG DOTNET_RUNTIME_TAG=10.0.16-noble
 
 # Verify the selected client's game data against game-data.sha256 before
 # anything uses it, so data from the wrong client or a bad download fails the
