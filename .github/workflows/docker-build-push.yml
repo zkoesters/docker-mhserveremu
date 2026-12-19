@@ -17,6 +17,16 @@ on:
         required: false
         default: true
         type: boolean
+      float-major:
+        description: "Release only: also move the X tag (false for backports)"
+        required: false
+        default: true
+        type: boolean
+      float-minor:
+        description: "Release only: also move the X.Y tag (false for backports)"
+        required: false
+        default: true
+        type: boolean
     secrets:
       RCLONE_CONFIG:
         required: true
@@ -162,8 +172,8 @@ jobs:
             suffix=${{ matrix.suffix }}
           tags: |
             type=semver,pattern={{version}},enable=${{ inputs.tag-mode == 'release' }}
-            type=semver,pattern={{major}}.{{minor}},enable=${{ inputs.tag-mode == 'release' }}
-            type=semver,pattern={{major}},enable=${{ inputs.tag-mode == 'release' }}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ inputs.tag-mode == 'release' && inputs.float-minor }}
+            type=semver,pattern={{major}},enable=${{ inputs.tag-mode == 'release' && inputs.float-major }}
             type=raw,value=nightly,enable=${{ inputs.tag-mode == 'nightly' }}
           labels: |
             org.opencontainers.image.source=${{ matrix.repository }}

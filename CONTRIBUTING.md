@@ -148,6 +148,10 @@ The Release workflow then tests every image and publishes `X.Y.Z`, `X.Y` and
 is published. Best-effort clients that fail don't fail the run and keep their
 previous tags; check their jobs.
 
+A backport (for example `v2.0.5` after `v2.1.0` exists) publishes `2.0.5` and
+moves `2.0`, but leaves `2` on `2.1.x`: `X` and `X.Y` only move to the newest
+release in their line.
+
 ## Upstream releases
 
 Renovate watches [MHServerEmu releases](https://github.com/Crypto137/MHServerEmu/releases)

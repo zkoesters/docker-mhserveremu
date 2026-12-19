@@ -13,6 +13,8 @@ jobs:
       contents: read
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      float-major: ${{ steps.float.outputs.float-major }}
+      float-minor: ${{ steps.float.outputs.float-minor }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -21,6 +23,13 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: bash scripts/check-release-tag.sh "$TAG"
+      - name: Check for newer releases
+        # A backport (e.g. v2.0.5 after v2.1.0) must not move X or X.Y back.
+        id: float
+        if: github.event_name == 'push'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: bash scripts/release-float-tags.sh "$TAG" | tee -a "$GITHUB_OUTPUT"
       - name: Build matrix
         id: matrix
         env:
@@ -49,6 +58,9 @@ jobs:
       matrix: ${{ needs.resolve.outputs.matrix }}
       tag-mode: release
       push: ${{ github.event_name == 'push' }}
+      # Empty (manual dry run) counts as true.
+      float-major: ${{ needs.resolve.outputs.float-major != 'false' }}
+      float-minor: ${{ needs.resolve.outputs.float-minor != 'false' }}
     secrets:
       RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
