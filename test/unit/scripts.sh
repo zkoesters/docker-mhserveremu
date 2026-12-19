@@ -214,6 +214,60 @@ test_release_tag_malformed_rejected() {
     assert_exit 1
 }
 
+# ── release-float-tags.sh ──────────────────────────────────────────────────
+
+FLOAT_TAGS="$REPO_ROOT/scripts/release-float-tags.sh"
+
+# remote_tags TAG ... — fake `git ls-remote --tags` listing these tags.
+remote_tags() {
+    local listing="" tag
+    for tag in "$@"; do listing+="$SHA_A\trefs/tags/$tag\n"; done
+    stub_git "$listing"
+}
+
+test_float_newest_release_moves_both() {
+    remote_tags v2.0.0 v2.0.1 v2.1.0 1.0.3
+    run GIT="$TMP/git" -- "$FLOAT_TAGS" v2.1.0
+    assert_exit 0
+    assert_stdout $'float-major=true\nfloat-minor=true'
+    grep -qF -- '--tags' "$TMP/git.args" || fail "expected git ls-remote --tags"
+}
+
+test_float_backport_keeps_major() {
+    remote_tags v2.0.0 v2.0.1 v2.1.0
+    run GIT="$TMP/git" -- "$FLOAT_TAGS" v2.0.1
+    assert_exit 0
+    assert_stdout $'float-major=false\nfloat-minor=true'
+}
+
+test_float_old_patch_keeps_both() {
+    remote_tags v2.0.0 v2.0.1 v2.1.0
+    run GIT="$TMP/git" -- "$FLOAT_TAGS" v2.0.0
+    assert_exit 0
+    assert_stdout $'float-major=false\nfloat-minor=false'
+}
+
+test_float_compares_numerically() {
+    remote_tags v2.9.0 v2.10.0 v3.0.0
+    run GIT="$TMP/git" -- "$FLOAT_TAGS" v2.10.0
+    assert_exit 0
+    assert_stdout $'float-major=true\nfloat-minor=true'
+}
+
+test_float_tag_missing_from_remote_counts() {
+    remote_tags v2.0.0
+    run GIT="$TMP/git" -- "$FLOAT_TAGS" v2.0.1
+    assert_exit 0
+    assert_stdout $'float-major=true\nfloat-minor=true'
+}
+
+test_float_malformed_tag_rejected() {
+    remote_tags v2.0.0
+    run GIT="$TMP/git" -- "$FLOAT_TAGS" v2.0
+    assert_exit 1
+    assert_stderr_contains "'v2.0' is not of the form vX.Y.Z"
+}
+
 # ── publish-gate.sh ────────────────────────────────────────────────────────
 
 GATE="$REPO_ROOT/scripts/publish-gate.sh"
@@ -292,6 +346,13 @@ test_make_test_image_target() {
     assert_exit 0
     grep -qF 'test/mhserveremu-config.sh zkoesters/mhserveremu:ci-test' "$OUT" || fail "test-image did not target IMAGE"
     if grep -qF 'docker build' "$OUT"; then fail "test-image must not build"; fi
+}
+
+test_make_test_image_requires_image_before_cloning() {
+    run_make test-image OFFIMG_LOCAL_CLONE="$TMP/no-official-images"
+    [ "$STATUS" -ne 0 ] || fail "expected make to fail"
+    assert_stderr_contains 'test-image needs IMAGE=<image reference>'
+    if grep -qF 'clone' "$OUT"; then fail "test-image cloned official-images before checking IMAGE"; fi
 }
 
 # ── Runner ─────────────────────────────────────────────────────────────────
