@@ -209,3 +209,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Alpine variant.
 - Basic `docker-entrypoint.sh` with environment variable substitution.
 - Nightly build tracking upstream `master` branch.
+
+[Unreleased]: https://github.com/zkoesters/docker-mhserveremu/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/zkoesters/docker-mhserveremu/releases/tag/v2.0.0

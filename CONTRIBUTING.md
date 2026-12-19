@@ -133,9 +133,11 @@ Images are published only from git tags. To release:
 2. Optional: run the **Release** workflow from the Actions tab ("Run
    workflow"). It builds and tests every client without pushing.
 3. In `CHANGELOG.md`, rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, add a
-   new empty `[Unreleased]` section, and add the compare link
-   (`[X.Y.Z]: https://github.com/zkoesters/docker-mhserveremu/compare/vA.B.C...vX.Y.Z`).
-   Merge that change to `main`.
+   new empty `[Unreleased]` section, and update the links at the bottom of
+   the file: add
+   `[X.Y.Z]: https://github.com/zkoesters/docker-mhserveremu/compare/vA.B.C...vX.Y.Z`
+   (vA.B.C is the previous release) and point `[Unreleased]` at
+   `compare/vX.Y.Z...HEAD`. Merge that change to `main`.
 4. Tag and push:
 
    ```bash
