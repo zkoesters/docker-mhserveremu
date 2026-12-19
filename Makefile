@@ -128,10 +128,14 @@ endif
 # Run the official-images test suite against an image.
 run-image-tests = $(OFFIMG_LOCAL_CLONE)/test/run.sh -c $(OFFIMG_LOCAL_CLONE)/test/config.sh -c test/mhserveremu-config.sh $(1)
 
-test-image: test-prepare
+# Checked while parsing, so a missing IMAGE fails before test-prepare clones.
+ifneq ($(filter test-image,$(MAKECMDGOALS)),)
 ifndef IMAGE
-	$(error test-image needs IMAGE=<image reference>)
+$(error test-image needs IMAGE=<image reference>)
 endif
+endif
+
+test-image: test-prepare
 	$(call run-image-tests,$(IMAGE))
 
 test: $(foreach version,$(VERSIONS),test-$(version))
